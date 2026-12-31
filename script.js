@@ -48,14 +48,40 @@
       preview: 'videos/clovis-editado-preview.mp4',
       poster: 'videos/clovis-editado.webp',
       resumo: 'Um trecho de podcast horizontal virou um corte vertical pronto para o feed: enquadramento, legenda e ritmo pensados para reter.'
+    },
+    {
+      id: 'obsessao',
+      categoria: 'Motivacional',
+      titulo: 'Obsessão ganha do talento',
+      formato: 'vertical',
+      url: 'videos/obsessao.mp4',
+      preview: 'videos/obsessao-preview.mp4',
+      poster: 'videos/obsessao.webp',
+      resumo: 'Cenas e falas de filmes montadas numa história só: preto e branco, legenda no tempo da fala e tensão que cresce até o fim.'
+    },
+    {
+      id: 'beret',
+      categoria: 'Vídeo de marca · Horizontal',
+      titulo: 'Béret Bistrô',
+      formato: 'horizontal',
+      url: 'videos/beret-bistro.mp4',
+      preview: 'videos/beret-bistro-preview.mp4',
+      poster: 'videos/beret-bistro.webp',
+      resumo: 'Apresentação de restaurante: narração, imagens, texto e som conduzem do clima da casa ao convite para reservar.'
     }
   ];
 
   // Outros vídeos do mesmo cliente. Com um item aqui, o botão "Ver mais" aparece sozinho no cartão dele.
   // Exemplo: { id: 'edu-2', titulo: 'Nome do vídeo', formato: 'vertical', tempo: '0:45',
-  //            url: 'videos/edu-2.mp4', preview: 'videos/edu-2-preview.mp4', poster: 'videos/edu-2.jpg', resumo: '' }
+  //            url: 'videos/edu-2.mp4', preview: 'videos/edu-2-preview.mp4', poster: 'videos/edu-2.webp', resumo: '' }
   const MAIS_DO_CLIENTE = {
-    edu: { nome: 'Edu Grimaldi', videos: [] }
+    edu: {
+      nome: 'Edu Grimaldi',
+      videos: [
+        { id: 'edu-2', titulo: 'A luta me deu tudo', formato: 'vertical', tempo: '0:45', url: 'videos/edu-2.mp4', preview: 'videos/edu-2-preview.mp4', poster: 'videos/edu-2.webp', resumo: 'Imagens de arquivo, legendas e destaques contam como nasceu a marca e a história dele com a luta.' },
+        { id: 'edu-3', titulo: 'Antes do MMA ter regra', formato: 'vertical', tempo: '0:50', url: 'videos/edu-3.mp4', preview: 'videos/edu-3-preview.mp4', poster: 'videos/edu-3.webp', resumo: 'A abertura com cenas antigas cria a tensão, e a fala dele conduz a história até o convite para seguir.' }
+      ]
+    }
   };
 
   // Material bruto usado na comparação "antes e depois" (fora da grade).
@@ -112,6 +138,13 @@
   const VIDEOS = {};
   PROJETOS.concat(EXTRAS).forEach(p => { VIDEOS[p.id] = p; });
   Object.values(MAIS_DO_CLIENTE).forEach(c => c.videos.forEach(v => { VIDEOS[v.id] = { categoria: c.nome, resumo: '', ...v }; }));
+
+  // Vídeo inteiro: aparelho fraco, internet lenta ou horizontal na tela do celular recebem o arquivo "-leve".
+  const COM_LEVE = ['bastidores', 'edu', 'clovis', 'obsessao', 'beret', 'edu-2', 'edu-3'];
+  const arquivoDo = v => {
+    const economiza = leve || redeLenta || saveData || (v.formato === 'horizontal' && media('(max-width: 900px)').matches);
+    return economiza && COM_LEVE.includes(v.id) ? v.url.replace('.mp4', '-leve.mp4') : v.url;
+  };
 
   // Seções fixadas (pin) ficam estáveis quando a página sempre recarrega do topo.
   if ('scrollRestoration' in history && !location.hash) {
@@ -185,6 +218,7 @@
           <a class="obra obra--${v.formato === 'horizontal' ? 'h' : 'v'}" href="${esc(v.url)}" data-open-video="${esc(v.id)}" data-video-title="${esc(v.titulo)}">
             <span class="case-poster" data-case-preview="${esc(v.id)}"><img src="${esc(v.poster)}" alt="" loading="lazy" decoding="async"><span class="obra-tempo">${esc(v.tempo || '')}</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
             <strong>${esc(v.titulo)}</strong></a>`).join('')}</div></div>`;
+        $$('[data-case-preview]', maisPainel).forEach(ligaPrevia);
         maisPainel.hidden = false;
       }
       requestAnimationFrame(() => requestAnimationFrame(() => maisPainel.classList.toggle('aberto', abrir)));
@@ -199,26 +233,26 @@
     });
   });
 
-  // Os cartões estão no HTML para funcionarem também sem JavaScript.
-  if (finePointer && canAutoplay) {
-    $$('[data-case-preview]').forEach(link => {
-      let preview;
-      link.addEventListener('pointerenter', () => {
-        const project = VIDEOS[link.dataset.casePreview];
-        if (!project || !project.preview) return;
-        if (!preview) {
-          preview = document.createElement('video');
-          preview.muted = true; preview.loop = true; preview.playsInline = true;
-          preview.setAttribute('aria-hidden', 'true');
-          preview.src = project.preview;
-          preview.addEventListener('playing', () => { if (link.matches(':hover')) link.classList.add('is-playing'); });
-          link.prepend(preview);
-        }
-        safePlay(preview);
-      });
-      link.addEventListener('pointerleave', () => { link.classList.remove('is-playing'); if (preview) preview.pause(); });
+  // Prévia ao passar o mouse. Os cartões estão no HTML para funcionarem também sem JavaScript.
+  function ligaPrevia(link) {
+    if (!finePointer || !canAutoplay) return;
+    let preview;
+    link.addEventListener('pointerenter', () => {
+      const project = VIDEOS[link.dataset.casePreview];
+      if (!project || !project.preview) return;
+      if (!preview) {
+        preview = document.createElement('video');
+        preview.muted = true; preview.loop = true; preview.playsInline = true;
+        preview.setAttribute('aria-hidden', 'true');
+        preview.src = project.preview;
+        preview.addEventListener('playing', () => { if (link.matches(':hover')) link.classList.add('is-playing'); });
+        link.prepend(preview);
+      }
+      safePlay(preview);
     });
+    link.addEventListener('pointerleave', () => { link.classList.remove('is-playing'); if (preview) preview.pause(); });
   }
+  $$('[data-case-preview]').forEach(ligaPrevia);
 
   /* ==========================================================================
      Prévias de vídeo (mudas, carregam sob demanda e tocam só quando visíveis)
@@ -1294,7 +1328,7 @@
       big.hidden = true;
       loading.classList.add('is-on');
       if (v.poster) pv.poster = v.poster; else pv.removeAttribute('poster');
-      pv.src = v.url;
+      pv.src = arquivoDo(v);
       pv.muted = false;
       syncMute();
       syncTime();
