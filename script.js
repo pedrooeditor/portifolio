@@ -321,6 +321,9 @@
     if (!menu || menuOpen) return;
     menuOpen = true;
     clearTimeout(menuTimer);
+    const rb = menuBtn.getBoundingClientRect();
+    menu.style.setProperty('--ox', `${(rb.left + rb.width / 2).toFixed(0)}px`);
+    menu.style.setProperty('--oy', `${(rb.top + rb.height / 2).toFixed(0)}px`);
     menu.hidden = false; menu.inert = false;
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
     root.classList.add('menu-open');
@@ -819,7 +822,8 @@
     // Depois de vista, a seção encolhe para uma tela normal, com o vídeo já editado.
     let parado;
     const encerra = () => {
-      if (u < 0.93 || trilho.getBoundingClientRect().bottom > window.innerHeight + 2) return;
+      const caixa = trilho.getBoundingClientRect();
+      if (u < 0.93 || (caixa.bottom > window.innerHeight + 2 && caixa.top < 0)) return;
       window.removeEventListener('scroll', aoRolar);
       baScroll.kill();
       u = 1;
@@ -882,14 +886,13 @@
   }
 
   /* ==========================================================================
-     Sobre: a palavra e a foto andam em velocidades diferentes
+     Sobre: a palavra sobe por trás do Pedro durante a rolagem
      ========================================================================== */
 
   const retrato = $('[data-retrato]');
   if (retrato && animate) {
     const st = { trigger: retrato, start: 'top bottom', end: 'bottom top', scrub: true };
-    gsap.fromTo($('.retrato-palavra span', retrato), { yPercent: 16 }, { yPercent: -10, ease: 'none', scrollTrigger: st });
-    gsap.fromTo($('.retrato-foto', retrato), { y: 70 }, { y: -10, ease: 'none', scrollTrigger: { ...st, end: 'center center' } });
+    gsap.fromTo($('.cena-palavra', retrato), { yPercent: 26 }, { yPercent: -6, ease: 'none', scrollTrigger: st });
   }
 
   /* ==========================================================================
@@ -1050,14 +1053,29 @@
       if (b.prazo) lines.push(`• Prazo: ${b.prazo}`);
       if (b.nota) lines.push(`• Detalhes: ${b.nota}`);
       briefSend.href = waLink(lines.join('\n'));
+      // O botão enche conforme a pessoa responde, e cada número vira um check.
+      const feitos = [b.tipo, b.volume, b.prazo].map(Boolean);
+      $$('fieldset', brief).forEach((f, i) => f.classList.toggle('is-ok', feitos[i]));
+      briefSend.style.setProperty('--p', feitos.filter(Boolean).length / 3);
     };
     brief.addEventListener('change', build);
     brief.addEventListener('input', build);
     brief.addEventListener('submit', e => e.preventDefault());
+    const briefTexto = $('[data-brief-texto]', briefSend);
+    const textoPadrao = briefTexto.textContent;
+    let voltaTexto;
     briefSend.addEventListener('click', () => {
       const b = read();
+      clearTimeout(voltaTexto);
+      briefTexto.textContent = 'Abrindo o WhatsApp…';
+      voltaTexto = setTimeout(() => { briefTexto.textContent = textoPadrao; }, 2600);
       track('brief_send', { metadata: { tipo: b.tipo, volume: b.volume, prazo: b.prazo } });
     });
+    // "Pedir orçamento" em um serviço já deixa o tipo marcado no briefing.
+    $$('[data-pedir]').forEach(a => a.addEventListener('click', () => {
+      const op = $$('input[name="tipo"]', brief).find(i => i.value === a.dataset.pedir);
+      if (op) { op.checked = true; build(); }
+    }));
     build();
   }
 
@@ -1246,6 +1264,7 @@
       errEl.hidden = true;
       big.hidden = true;
       loading.classList.add('is-on');
+      if (v.poster) pv.poster = v.poster; else pv.removeAttribute('poster');
       pv.src = v.url;
       pv.muted = false;
       syncMute();
@@ -1327,6 +1346,28 @@
       syncTime();
     });
 
+    // Balão do tempo: segue o dedo ou o mouse na barra e inclina com a velocidade.
+    const balao = $('[data-pl-balao]', dlg);
+    let bx = 0;
+    let bSolta;
+    const moveBalao = e => {
+      const r = prog.getBoundingClientRect();
+      if (!pv.duration || !r.width) return;
+      const x = Math.min(r.width, Math.max(0, e.clientX - r.left));
+      const giro = Math.max(-16, Math.min(16, (x - bx) * 0.9));
+      bx = x;
+      balao.textContent = fmt(x / r.width * pv.duration);
+      balao.style.translate = `${(x + prog.offsetLeft).toFixed(1)}px 0`;
+      balao.style.rotate = `${giro.toFixed(1)}deg`;
+      balao.classList.add('is-on');
+      clearTimeout(bSolta);
+      bSolta = setTimeout(() => { balao.style.rotate = '0deg'; }, 70);
+    };
+    prog.addEventListener('pointerenter', e => { bx = e.clientX - prog.getBoundingClientRect().left; });
+    prog.addEventListener('pointermove', moveBalao);
+    prog.addEventListener('pointerdown', moveBalao);
+    ['pointerleave', 'pointercancel'].forEach(t => prog.addEventListener(t, () => balao.classList.remove('is-on')));
+
     pv.addEventListener('play', syncPlay);
     pv.addEventListener('pause', syncPlay);
     pv.addEventListener('ended', syncPlay);
@@ -1383,6 +1424,19 @@
       else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.4) close();
     }, { passive: true });
   }
+
+  /* ==========================================================================
+     Capas: brilho enquanto a imagem carrega, depois ela aparece
+     ========================================================================== */
+
+  $$('.case-poster').forEach(capa => {
+    const img = $('img', capa);
+    if (!img || img.complete) return;
+    capa.classList.add('carregando');
+    const pronta = () => capa.classList.remove('carregando');
+    img.addEventListener('load', pronta, { once: true });
+    img.addEventListener('error', pronta, { once: true });
+  });
 
   /* ==========================================================================
      Ajustes finais

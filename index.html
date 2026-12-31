@@ -49,8 +49,8 @@
     <link rel="preload" href="fonts/archivo-titulo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" type="image/webp" href="img/pedro-1125.webp" imagesrcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20270101b" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20270101b" />
+    <link rel="stylesheet" href="style.css?v=20270101c" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20270101c" />
 
     <script type="application/ld+json">
       {
@@ -388,8 +388,11 @@
       <section class="about sheet" id="sobre" aria-labelledby="about-title">
         <div class="wrap">
           <div class="retrato" data-retrato>
-            <p class="retrato-palavra" aria-hidden="true"><span>Editor</span></p>
-            <img class="retrato-foto" src="img/pedro-recorte-795.webp" srcset="img/pedro-recorte-560.webp 560w, img/pedro-recorte-795.webp 795w" sizes="(max-width: 900px) 92vw, 50vw" width="795" height="1240" alt="Pedro Simões de perfil, com a mão no queixo" loading="lazy" decoding="async" />
+            <div class="cena">
+              <img src="img/sobre-1125.webp" srcset="img/sobre-760.webp 760w, img/sobre-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 62vw" width="1125" height="1430" alt="Pedro Simões editando no computador, com a mão no queixo" loading="lazy" decoding="async" />
+              <p class="cena-palavra" aria-hidden="true"><span>Editor</span> <span>de vídeo</span></p>
+              <img src="img/sobre-frente-1125.webp" srcset="img/sobre-frente-760.webp 760w, img/sobre-frente-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 62vw" width="1125" height="1430" alt="" loading="lazy" decoding="async" />
+            </div>
             <div class="retrato-texto">
               <h2 class="h2" id="about-title" data-reveal-lines>
                 <span class="ln"><span>Prazer, eu</span></span>
@@ -450,6 +453,7 @@
               <div class="svc-body">
                 <p>Anúncios para Meta, TikTok e YouTube que param o scroll nos primeiros segundos e levam até o clique. Também para e-commerce e TikTok Shop.</p>
                 <ul class="tags"><li>Meta Ads</li><li>TikTok Ads</li><li>TikTok Shop</li><li>E-commerce</li></ul>
+                <a class="svc-pedir" href="#contato" data-pedir="Criativos para anúncio">Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </li>
             <li class="svc" data-reveal data-svc-preview="clovis">
@@ -458,6 +462,7 @@
               <div class="svc-body">
                 <p>Vídeos de vendas com ritmo que segura até a oferta. Texto na tela, B-roll e sound design acompanhando cada argumento.</p>
                 <ul class="tags"><li>VSL</li><li>Lançamentos</li><li>Infoprodutos</li></ul>
+                <a class="svc-pedir" href="#contato" data-pedir="VSL">Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </li>
             <li class="svc" data-reveal data-svc-preview="bastidores">
@@ -466,6 +471,7 @@
               <div class="svc-body">
                 <p>Reels, TikTok e Shorts com cortes rápidos, legendas dinâmicas e retenção do primeiro ao último segundo.</p>
                 <ul class="tags"><li>Reels</li><li>TikTok</li><li>Shorts</li></ul>
+                <a class="svc-pedir" href="#contato" data-pedir="Vídeos virais / Reels">Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </li>
             <li class="svc" data-reveal data-svc-preview="edu">
@@ -474,6 +480,7 @@
               <div class="svc-body">
                 <p>Narrativa, atmosfera, color grading e desenho de som para marcas que querem ser lembradas — não só vistas.</p>
                 <ul class="tags"><li>Storytelling</li><li>Color grading</li><li>Institucional</li></ul>
+                <a class="svc-pedir" href="#contato" data-pedir="Vídeo cinematic / de marca">Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </li>
             <li class="svc" data-reveal>
@@ -482,6 +489,7 @@
               <div class="svc-body">
                 <p>Conteúdo longo editado com ritmo, ganchos e organização para manter o público assistindo até o fim.</p>
                 <ul class="tags"><li>YouTube</li><li>Conteúdo longo</li><li>Aulas</li></ul>
+                <a class="svc-pedir" href="#contato" data-pedir="Vídeo longo / YouTube">Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </li>
           </ul>
@@ -593,7 +601,7 @@
             <p class="brief-title">Briefing rápido</p>
 
             <fieldset>
-              <legend><b>1</b> O que você precisa?</legend>
+              <legend><b><i>1</i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></b> O que você precisa?</legend>
               <div class="chips">
                 <label><input type="radio" name="tipo" value="Criativos para anúncio" /><span>Criativos para anúncio</span></label>
                 <label><input type="radio" name="tipo" value="VSL" /><span>VSL</span></label>
@@ -605,7 +613,7 @@
             </fieldset>
 
             <fieldset>
-              <legend><b>2</b> Quantos vídeos?</legend>
+              <legend><b><i>2</i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></b> Quantos vídeos?</legend>
               <div class="chips">
                 <label><input type="radio" name="volume" value="1 vídeo" /><span>1 vídeo</span></label>
                 <label><input type="radio" name="volume" value="2 a 5 vídeos" /><span>2 a 5</span></label>
@@ -615,7 +623,7 @@
             </fieldset>
 
             <fieldset>
-              <legend><b>3</b> Para quando?</legend>
+              <legend><b><i>3</i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></b> Para quando?</legend>
               <div class="chips">
                 <label><input type="radio" name="prazo" value="Urgente (esta semana)" /><span>Esta semana</span></label>
                 <label><input type="radio" name="prazo" value="Próximas 2 semanas" /><span>Até 15 dias</span></label>
@@ -629,7 +637,7 @@
             </label>
 
             <a class="btn btn-dark brief-send" data-brief-send data-magnetic href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer">
-              <span>Enviar briefing no WhatsApp</span><span class="btn-icon"><svg class="i"><use href="#i-arrow"/></svg></span>
+              <i class="brief-carga" aria-hidden="true"></i><span data-brief-texto aria-live="polite">Enviar briefing no WhatsApp</span><span class="btn-icon"><svg class="i"><use href="#i-arrow"/></svg></span>
             </a>
           </form>
         </div>
@@ -687,6 +695,7 @@
             <div class="pl-loading" data-pl-loading aria-hidden="true"><span></span></div>
             <p class="pl-error" data-pl-error role="status" hidden>O vídeo não carregou. Verifique sua conexão e tente de novo.</p>
             <div class="pl-controls" data-pl-controls>
+              <output class="pl-balao" data-pl-balao aria-hidden="true">0:00</output>
               <input class="pl-progress" data-pl-progress type="range" min="0" max="1000" value="0" aria-label="Progresso do vídeo" />
               <div class="pl-row">
                 <button class="pl-btn" type="button" data-pl-play aria-label="Pausar"><svg class="i"><use href="#i-pause"/></svg></button>
@@ -743,9 +752,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20270101b" defer></script>
+    <script src="script.js?v=20270101c" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20270101b" defer></script>
+    <script src="portfolio-updates.js?v=20270101c" defer></script>
   </body>
 </html>
 
