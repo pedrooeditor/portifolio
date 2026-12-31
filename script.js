@@ -969,16 +969,6 @@
   }
 
   /* ==========================================================================
-     Sobre: a palavra sobe por trás do Pedro durante a rolagem
-     ========================================================================== */
-
-  const retrato = $('[data-retrato]');
-  if (retrato && animate) {
-    const st = { trigger: retrato, start: 'top bottom', end: 'bottom top', scrub: true };
-    gsap.fromTo($('.cena-palavra', retrato), { yPercent: 26 }, { yPercent: -6, ease: 'none', scrollTrigger: st });
-  }
-
-  /* ==========================================================================
      Manifesto: acende palavra por palavra
      ========================================================================== */
 

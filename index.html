@@ -49,9 +49,9 @@
     <link rel="preload" href="fonts/archivo-titulo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" as="image" type="image/webp" href="img/pedro-1125.webp" imagesrcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20270101e" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20270101e" />
+    <link rel="preload" as="image" type="image/webp" href="img/pedro-capa-1026.webp" imagesrcset="img/pedro-capa-680.webp 680w, img/pedro-capa-1026.webp 1026w" imagesizes="(max-width: 900px) 112vw, 52vw" fetchpriority="high" />
+    <link rel="stylesheet" href="style.css?v=20270102a" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20270102a" />
 
     <script type="application/ld+json">
       {
@@ -227,10 +227,11 @@
     <main id="conteudo">
       <!-- Capa -->
       <section class="capa" id="top" aria-labelledby="hero-title">
-        <div class="capa-foto"><img src="img/pedro-1125.webp" srcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 58vw" width="1125" height="2000" alt="Pedro Simões editando no computador, com a mão no queixo" fetchpriority="high"></div>
+        <p class="capa-palavra" aria-hidden="true">Editor</p>
+        <div class="capa-foto"><img src="img/pedro-capa-1026.webp" srcset="img/pedro-capa-680.webp 680w, img/pedro-capa-1026.webp 1026w" sizes="(max-width: 900px) 112vw, 52vw" width="1026" height="1232" alt="Pedro Simões, editor de vídeo, de blusa preta com luz vermelha ao fundo" fetchpriority="high"></div>
         <div class="wrap capa-in">
-          <h1 id="hero-title">Edição de vídeo para marcas e criadores.</h1>
-          <p class="capa-lead">Sou Pedro Simões. Edito criativos, VSLs e vídeos para redes sociais, com foco em ritmo, clareza e retenção.</p>
+          <h1 id="hero-title">Eu sou o Pedro.</h1>
+          <p class="capa-lead">Editor de vídeo para marcas e criadores. Criativos, VSLs e redes sociais com foco em ritmo, clareza e retenção.</p>
           <div class="capa-acoes">
             <a class="btn btn-light" href="#trabalhos"><span>Ver trabalhos</span><span class="btn-icon"><svg class="i"><use href="#i-down"/></svg></span></a>
             <a class="btn btn-ghost" data-wa href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer">Falar no WhatsApp <svg class="i"><use href="#i-arrow"/></svg></a>
@@ -390,21 +391,19 @@
         <div class="wrap">
           <div class="retrato" data-retrato>
             <div class="cena">
-              <img src="img/sobre-1125.webp" srcset="img/sobre-760.webp 760w, img/sobre-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 62vw" width="1125" height="1430" alt="Pedro Simões editando no computador, com a mão no queixo" loading="lazy" decoding="async" />
-              <p class="cena-palavra" aria-hidden="true"><span>Editor</span> <span>de vídeo</span></p>
-              <img src="img/sobre-frente-1125.webp" srcset="img/sobre-frente-760.webp 760w, img/sobre-frente-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 62vw" width="1125" height="1430" alt="" loading="lazy" decoding="async" />
+              <img src="img/mesa-1125.webp" srcset="img/mesa-760.webp 760w, img/mesa-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 62vw" width="1125" height="1170" alt="Pedro Simões editando à mesa, com as mãos no notebook e o computador de luz vermelha ao fundo" loading="lazy" decoding="async" />
             </div>
             <div class="retrato-texto">
               <h2 class="h2" id="about-title" data-reveal-lines>
-                <span class="ln"><span>Prazer, eu</span></span>
-                <span class="ln"><span>sou o <em>Pedro.</em></span></span>
+                <span class="ln"><span>Quem edita</span></span>
+                <span class="ln"><span>o seu <em>vídeo.</em></span></span>
               </h2>
               <p class="about-lead" data-reveal>Editor de vídeo focado no tipo de conteúdo que precisa dar resultado.</p>
+              <button class="retrato-video" type="button" data-open-video="presentation" data-video-title="Vídeo de apresentação" aria-label="Assistir vídeo de apresentação do Pedro, 2 minutos e 16 segundos" data-reveal>
+                <span class="case-poster"><img src="videos/apresentacao.webp" width="640" height="360" alt="" loading="lazy" decoding="async" /><span class="obra-tempo">2:16</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
+                <span class="retrato-legenda">Me conheça em 2 minutos</span>
+              </button>
             </div>
-            <button class="retrato-video" type="button" data-open-video="presentation" data-video-title="Vídeo de apresentação" aria-label="Assistir vídeo de apresentação do Pedro, 2 minutos e 16 segundos" data-reveal>
-              <span class="case-poster"><img src="videos/apresentacao.webp" width="640" height="360" alt="" loading="lazy" decoding="async" /><span class="obra-tempo">2:16</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
-              <span class="retrato-legenda">Me conheça em 2 minutos</span>
-            </button>
           </div>
 
           <div class="about-base">
@@ -753,9 +752,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20270101e" defer></script>
+    <script src="script.js?v=20270102a" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20270101e" defer></script>
+    <script src="portfolio-updates.js?v=20270102a" defer></script>
   </body>
 </html>
 
