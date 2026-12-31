@@ -382,13 +382,14 @@ body.reel-open { overflow: hidden; }
 .ba-frame{outline:1px solid rgb(236 230 225 / .16)}
 
 /* ==========================================================================
-   Sobre: palavra gigante atrás da foto
+   Sobre: a palavra passa entre a parede e o Pedro
    ========================================================================== */
 .about.sheet{background:linear-gradient(180deg,#0a0606,var(--bg) 60%)}
-.retrato{position:relative;isolation:isolate;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:end;gap:24px;min-height:min(52vw,780px);margin-bottom:clamp(36px,4vw,60px)}
-.retrato-palavra{position:absolute;z-index:-2;inset:0 0 auto;margin:0;overflow:hidden;font:800 16px/.8 var(--marca);letter-spacing:-.012em;text-transform:uppercase;text-align:center;white-space:nowrap}
-.retrato-palavra span{display:block;font-size:38.8cqw;padding-top:.07em;background:linear-gradient(180deg,#d3190e 12%,#8d0f08 55%,transparent 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.retrato-foto{position:absolute;z-index:-1;right:41.3%;top:1.2cqw;width:36.5cqw;height:auto;max-width:none;-webkit-mask:linear-gradient(#000 58%,transparent 92%),linear-gradient(90deg,#000 96%,transparent 99.5%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 58%,transparent 92%),linear-gradient(90deg,#000 96%,transparent 99.5%);mask-composite:intersect}
+.retrato{position:relative;isolation:isolate;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:end;gap:24px;min-height:min(54vw,960px);margin-bottom:clamp(36px,4vw,60px)}
+.about.sheet{overflow:clip}
+.cena{position:absolute;z-index:-1;isolation:isolate;top:calc(var(--sec,clamp(80px,9vw,140px))*-.55);bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw)}
+.cena img{position:absolute;top:0;right:0;width:min(62vw,1150px);height:100%;object-fit:cover;object-position:100% 0;--m:linear-gradient(90deg,transparent 1%,rgb(0 0 0 / .5) 22%,#000 44%),linear-gradient(transparent,#000 16% 62%,transparent 97%);-webkit-mask:var(--m);-webkit-mask-composite:source-in;mask:var(--m);mask-composite:intersect}
+.cena-palavra{position:absolute;top:7.6vw;left:50%;margin:0;translate:-50% 0;font:800 15.6vw/.8 var(--marca);letter-spacing:-.012em;text-transform:uppercase;white-space:nowrap;color:#c8170c}
 .retrato-texto .h2{font-size:clamp(2.2rem,3.9vw,4.1rem)}
 .retrato .about-lead{max-width:21em;margin:16px 0 0;color:#d3c9c4;font-size:clamp(1.02rem,1.2vw,1.18rem);line-height:1.5}
 .retrato-video{padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
@@ -412,9 +413,55 @@ body.reel-open { overflow: hidden; }
   .obras-lado{flex:0 0 min(80vw,400px);display:flex;scroll-snap-align:end}
   .mais-lista .obra{width:calc(50% - 7px)}
   .mais-lista .obra--h{width:100%}
-  .retrato{grid-template-columns:1fr;min-height:0;padding-top:min(98vw,790px);gap:22px}
-  .retrato-foto{right:4cqw;top:7cqw;width:74cqw;-webkit-mask:linear-gradient(#000 50%,transparent 84%),linear-gradient(90deg,#000 91%,transparent 99.5%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 50%,transparent 84%),linear-gradient(90deg,#000 91%,transparent 99.5%);mask-composite:intersect}
+  .retrato{grid-template-columns:1fr;min-height:0;padding-top:min(104vw,840px);gap:22px}
+  .cena{top:-40px}
+  .cena img{width:100%;height:auto;--m:linear-gradient(transparent,#000 14% 52%,transparent 90%)}
+  .cena-palavra{top:17.5vw}
   .retrato-video{width:100%}
   .about-base{grid-template-columns:1fr}
 }
+/* ==========================================================================
+   Respostas aos toques e carregamentos
+   ========================================================================== */
+/* Todo botão reage na hora do toque */
+:is(.btn,.menu-btn,.obra-mais,.obra-convite,.case-poster,.copy-btn,.pl-btn,.pl-nav,.dock,.chips span,.ba-sound,.svc-pedir):active{scale:.97;transition-duration:.08s}
+/* Capa carregando: brilho no lugar da imagem */
+.case-poster.carregando{background:linear-gradient(100deg,#120d0c 35%,#2a1512 50%,#120d0c 65%) 0 0/260% 100%;animation:brilho 1.3s linear infinite}
+.case-poster img{transition:scale .7s var(--ease),opacity .45s}
+.case-poster.carregando img{opacity:0}
+@keyframes brilho{from{background-position:130% 0}to{background-position:-130% 0}}
+.pl-loading{place-items:end stretch}
+.pl-loading span{width:auto;height:3px;border:0;border-radius:0;background:linear-gradient(90deg,transparent 30%,#e02c18 50%,transparent 70%) 0 0/260% 100%;animation:brilho 1s linear infinite}
+/* Balão do tempo no player */
+.pl-balao{position:absolute;left:0;bottom:calc(100% + 2px);z-index:5;padding:5px 9px 6px;margin-left:-22px;border-radius:5px;background:#b3150b;color:#fff;font:600 1rem/1 var(--marca);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;scale:.7;transform-origin:50% 120%;transition:opacity .15s,scale .2s var(--ease),rotate .5s cubic-bezier(.3,1.8,.5,1)}
+.pl-balao.is-on{opacity:1;scale:1}
+/* Menu do celular abre a partir do botão */
+.menu{clip-path:circle(0 at var(--ox,100%) var(--oy,0));transition:clip-path .55s var(--ease)}
+.menu.is-open{clip-path:circle(150vmax at var(--ox,100%) var(--oy,0));transition:clip-path .75s var(--ease-io)}
+.menu-nav a{transition-duration:.35s,.5s}
+/* Briefing: números viram check, botão enche */
+.brief legend b{position:relative}
+.brief legend b i{font-style:normal;transition:opacity .15s}
+.brief legend b svg{position:absolute;inset:3px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .4s var(--ease) .08s}
+.brief .is-ok legend b i{opacity:0}
+.brief .is-ok legend b svg{stroke-dashoffset:0}
+.brief-send,.brief-send:hover{position:relative;isolation:isolate;overflow:hidden;background:#560e08}
+.brief-carga{position:absolute;z-index:-1;inset:0;transform:scaleX(var(--p,0));transform-origin:0 50%;background:#c8170c;transition:transform .55s var(--ease)}
+.svc-pedir{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:6px 0;color:var(--ink);font:600 1.14rem/1 var(--marca);text-decoration:none;border-bottom:1px solid #cf1c10}
+.svc-pedir .i{width:16px;height:16px;color:var(--gold-soft);transition:translate .3s var(--ease)}
+.svc-pedir:hover .i{translate:3px -3px}
+/* Trabalhos no celular: o cartão do meio vem para a frente (sem JavaScript) */
+@supports (animation-timeline:view(inline)){@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  .obras>.obra .case-poster{animation:profundidade linear both;animation-timeline:view(inline);transform-origin:50% 60%}
+  @keyframes profundidade{0%{scale:.86;opacity:.45}28%,72%{scale:1;opacity:1}100%{scale:.86;opacity:.45}}
+}}
+/* Página não encontrada */
+.perdida{display:grid;align-content:center;min-height:100svh;padding-block:40px;overflow:clip}
+.perdida-num{margin:0;font:800 min(46vw,30rem)/.78 var(--marca);letter-spacing:-.03em;color:#c8170c}
+.perdida h1{margin:28px 0 12px;font:900 clamp(1.8rem,4.4vw,3.6rem)/1.02 var(--serif);letter-spacing:-.03em;text-transform:uppercase}
+.perdida p:not(.perdida-num){max-width:34em;margin:0 0 26px;color:#c1b6b0;font-size:1.08rem;line-height:1.55}
+.perdida div{display:flex;flex-wrap:wrap;gap:12px}
+@media (prefers-reduced-motion:reduce){.carregando,.pl-loading span{animation:none!important}.menu,.menu *,.brief *,.pl-balao{transition:none!important}}
 @media (prefers-reduced-motion:reduce){.nav,.nav::before,.mais,.hdr *{transition:none!important}}
+.btn:not(:has(.btn-icon)){padding-inline:26px}
+.menu.is-open .menu-nav a:nth-child(6){transition-delay:.45s}
