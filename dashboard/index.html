@@ -31,7 +31,7 @@
       </div>
 
       <form data-login-form>
-        <label>Usuário<input name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
+        <label>E-mail<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
         <label>Senha<input name="password" type="password" autocomplete="current-password" required /></label>
         <button type="submit">Entrar <span>↗</span></button>
         <p class="form-status" data-login-status aria-live="polite"></p>
@@ -40,21 +40,12 @@
   </main>
 
   <script>
-    (() => {
-      const tabKey = 'ph_dashboard_tab_session';
-      try {
-        if (!sessionStorage.getItem(tabKey)) {
-          localStorage.removeItem('ph_dashboard_token');
-          localStorage.removeItem('ph_dashboard_user');
-        }
-        sessionStorage.setItem(tabKey, '1');
-      } catch (_) {}
-    })();
     window.PH_ANALYTICS_CONFIG = Object.freeze({
       supabaseUrl: 'https://pwbpxhsucidjgmlneksz.supabase.co',
       supabasePublishableKey: 'sb_publishable_cO1ukxKyw8P9tdb2u8H92w_p-q3k-oy'
     });
   </script>
-  <script src="dashboard.js?v=20260916-7"></script>
+  <script src="auth.js?v=20261231"></script>
+  <script src="dashboard.js?v=20261231"></script>
 </body>
 </html>

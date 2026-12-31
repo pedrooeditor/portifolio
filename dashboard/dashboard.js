@@ -1,5 +1,5 @@
 (() => {
-  const cfg = window.PH_ANALYTICS_CONFIG || {};
+  'use strict';
   const page = document.body.dataset.page || 'login';
   const setupState = document.querySelector('[data-setup]');
   const authState = document.querySelector('[data-auth]');
@@ -11,145 +11,54 @@
   const periodCopy = document.querySelector('[data-period-copy]');
   const refreshButton = document.querySelector('[data-refresh]');
   const logoutButton = document.querySelector('[data-logout]');
-
-  const apiUrl = String(cfg.supabaseUrl || '').replace(/\/$/, '');
-  const apiKey = String(cfg.supabasePublishableKey || '');
-  const configured = Boolean(apiUrl && apiKey);
-  const TOKEN_KEY = 'ph_dashboard_token';
-  const USER_KEY = 'ph_dashboard_user';
-
+  const auth = window.PH_DASH_AUTH;
   const show = (el, on) => { if (el) el.hidden = !on; };
   const format = value => new Intl.NumberFormat('pt-BR').format(Number(value || 0));
   const formatDuration = value => {
     const seconds = Math.max(0, Math.round(Number(value || 0)));
-    if (seconds < 60) return `${seconds}s`;
-    const minutes = Math.floor(seconds / 60);
-    const rest = seconds % 60;
-    if (minutes < 60) return rest ? `${minutes}m ${rest}s` : `${minutes}m`;
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return mins ? `${hours}h ${mins}m` : `${hours}h`;
+    if (seconds < 60) return seconds + 's';
+    const minutes = Math.floor(seconds / 60), rest = seconds % 60;
+    if (minutes < 60) return rest ? minutes + 'm ' + rest + 's' : minutes + 'm';
+    const hours = Math.floor(minutes / 60), mins = minutes % 60;
+    return mins ? hours + 'h ' + mins + 'm' : hours + 'h';
   };
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
   })[char]);
-
-  const readToken = () => {
-    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; }
-  };
-  const saveSession = (token, username) => {
-    try {
-      localStorage.setItem(TOKEN_KEY, token);
-      localStorage.setItem(USER_KEY, username || 'ph_admin');
-    } catch (_) {}
-  };
-  const clearSession = () => {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-    } catch (_) {}
-  };
-
-  if (!configured) {
-    show(setupState, true);
-    show(authState, false);
-    show(dashboard, false);
-    return;
+  if (!auth) {
+    show(setupState, true); show(authState, false); show(dashboard, false); return;
   }
-
-  const apiHeaders = {
-    apikey: apiKey,
-    Authorization: `Bearer ${apiKey}`,
-    'Content-Type': 'application/json'
-  };
-
-  const callRpc = async (name, args = {}) => {
-    const response = await fetch(`${apiUrl}/rest/v1/rpc/${encodeURIComponent(name)}`, {
-      method: 'POST',
-      headers: apiHeaders,
-      body: JSON.stringify(args),
-      cache: 'no-store'
-    });
-
-    const raw = await response.text();
-    let data = null;
-    if (raw) {
-      try { data = JSON.parse(raw); }
-      catch (_) { data = raw; }
-    }
-
-    if (!response.ok) {
-      const message = typeof data === 'object' && data?.message ? data.message : `Erro ${response.status}`;
-      const error = new Error(message);
-      error.status = response.status;
-      error.data = data;
-      throw error;
-    }
-    return data;
-  };
-
-  const rpc = async (name, days) => {
-    const token = readToken();
-    if (!token) throw new Error('forbidden');
-    return callRpc(name, { p_token: token, p_days: days });
-  };
-
+  const rpc = (name, days) => auth.rpc(name, { p_days: days });
   if (page === 'login') {
-    show(setupState, false);
-    show(authState, true);
-
-    if (readToken()) {
-      location.replace('painel.html');
-      return;
+    show(setupState, false); show(authState, true);
+    if (auth.hasSession()) {
+      auth.rpc('is_analytics_admin').then(allowed => {
+        if (allowed === true) location.replace('painel.html');
+        else auth.clear();
+      }).catch(() => auth.clear());
     }
-
     const params = new URLSearchParams(location.search);
-    if (params.get('expired') === '1' && loginStatus) {
-      loginStatus.textContent = 'Sua sessão expirou. Entre novamente.';
-    }
-
+    if (params.get('expired') === '1' && loginStatus) loginStatus.textContent = 'Sua sessão expirou. Entre novamente.';
     loginForm?.addEventListener('submit', async event => {
       event.preventDefault();
       const form = new FormData(loginForm);
-      const username = String(form.get('username') || '').trim();
+      const email = String(form.get('email') || '').trim();
       const password = String(form.get('password') || '');
-      if (!username || !password) return;
-
+      if (!email || !password) return;
       const submit = loginForm.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
       if (loginStatus) loginStatus.textContent = 'Entrando…';
-
       try {
-        const data = await callRpc('dashboard_login', {
-          p_username: username,
-          p_password: password
-        });
-
-        if (!data?.token) {
-          if (loginStatus) loginStatus.textContent = data?.locked
-            ? 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
-            : 'Usuário ou senha inválidos.';
-          return;
-        }
-
-        saveSession(data.token, data.username || username);
+        await auth.signIn(email, password);
         location.replace('painel.html');
       } catch (error) {
-        if (loginStatus) loginStatus.textContent = `Não foi possível conectar: ${error?.message || 'erro de conexão'}`;
-      } finally {
-        if (submit) submit.disabled = false;
-      }
+        if (loginStatus) loginStatus.textContent = error.message || 'Não foi possível entrar.';
+      } finally { if (submit) submit.disabled = false; }
     });
     return;
   }
-
-  if (!readToken()) {
-    location.replace('./');
-    return;
-  }
-
-  show(setupState, false);
-  show(dashboard, true);
+  if (!auth.hasSession()) { location.replace('./'); return; }
+  show(setupState, false); show(dashboard, true);
 
   let charts = {};
   const destroyChart = key => {
@@ -272,13 +181,13 @@
 
     try {
       const coreRequests = [
-        rpc('analytics_overview_token', days),
-        rpc('analytics_daily_token', days),
-        rpc('analytics_top_videos_token', days)
+        rpc('analytics_overview', days),
+        rpc('analytics_daily', days),
+        rpc('analytics_top_videos', days)
       ];
       const detailRequests = isMobile ? [] : [
-        rpc('analytics_video_funnel_token', days),
-        rpc('analytics_sources_token', days)
+        rpc('analytics_video_funnel', days),
+        rpc('analytics_sources', days)
       ];
       const results = await Promise.all([...coreRequests, ...detailRequests]);
       const [overview, daily, videos] = results;
@@ -294,9 +203,9 @@
       }
       if (dataStatus) dataStatus.textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
     } catch (error) {
-      const forbidden = /forbidden|42501|permission/i.test(String(error?.message || ''));
+      const forbidden = error?.status === 401 || error?.status === 403 || /forbidden|42501|permission|não autorizado/i.test(String(error?.message || ''));
       if (forbidden) {
-        clearSession();
+        auth.clear();
         location.replace('./?expired=1');
         return;
       }
@@ -307,11 +216,7 @@
   };
 
   logoutButton?.addEventListener('click', async () => {
-    const token = readToken();
-    if (token) {
-      try { await callRpc('dashboard_logout', { p_token: token }); } catch (_) {}
-    }
-    clearSession();
+    try { await auth.signOut(); } catch (_) { auth.clear(); }
     location.replace('./');
   });
 
@@ -319,3 +224,4 @@
   periodSelect?.addEventListener('change', loadDashboard);
   loadDashboard();
 })();
+
