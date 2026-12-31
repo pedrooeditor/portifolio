@@ -33,9 +33,8 @@
     <script>
       (function () {
         var d = document.documentElement;
-        d.classList.add('js');
+        d.classList.add('js', 'ba-static');
         if ('scrollRestoration' in history && !location.hash) history.scrollRestoration = 'manual';
-        try { if (sessionStorage.getItem('ps_intro_seen')) d.classList.add('no-intro'); } catch (e) {}
         if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('no-intro');
         // Rede de segurança: se algo falhar, nada fica escondido.
         setTimeout(function () { d.classList.add('is-ready'); }, 3000);
@@ -46,12 +45,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://www.dropbox.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css?v=20261104a" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20261231b" />
 
     <script type="application/ld+json">
       {
@@ -97,13 +96,6 @@
       <symbol id="i-copy" viewBox="0 0 24 24"><rect fill="none" stroke="currentColor" stroke-width="1.6" x="8" y="8" width="13" height="13" rx="2"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
     </svg>
 
-    <!-- Abertura: cortina de cinema -->
-    <div class="intro" data-intro aria-hidden="true">
-      <span class="intro-bar intro-bar--top"></span>
-      <span class="intro-bar intro-bar--bottom"></span>
-      <p class="intro-name"><span>Pedro Simões</span><small>Portfólio de edição</small></p>
-    </div>
-
     <div class="grain" aria-hidden="true"></div>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
@@ -131,13 +123,14 @@
       </button>
     </header>
 
-    <div class="menu" id="menu" data-menu hidden>
+    <div class="menu" id="menu" data-menu hidden inert>
       <nav class="menu-nav" aria-label="Menu">
         <a href="#trabalhos"><small>01</small>Trabalhos</a>
         <a href="#sobre"><small>02</small>Sobre</a>
         <a href="#servicos"><small>03</small>Serviços</a>
         <a href="#processo"><small>04</small>Processo</a>
-        <a href="#contato"><small>05</small>Contato</a>
+        <a href="#faq"><small>05</small>FAQ</a>
+        <a href="#contato"><small>06</small>Contato</a>
       </nav>
       <div class="menu-foot">
         <a class="btn btn-light" data-wa href="https://wa.me/5511933596263"><span>Chamar no WhatsApp</span><span class="btn-icon"><svg class="i"><use href="#i-arrow"/></svg></span></a>
@@ -146,63 +139,42 @@
     </div>
 
     <main id="conteudo">
-      <!-- ============ ABERTURA ============ -->
-      <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-pin">
-          <div class="hero-media" data-hero-media>
-            <div class="hero-media-inner">
-              <video class="work-preview-video" data-preview="hero-fundo" data-eager muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-              <span class="hero-media-shade" aria-hidden="true"></span>
+      <!-- Abertura -->
+      <section class="showcase" id="top" aria-labelledby="hero-title">
+        <div class="wrap showcase-layout">
+          <div class="showcase-copy">
+            <p class="eyebrow"><i class="dot"></i> Editor de vídeo · Agenda aberta</p>
+            <h1 class="showcase-title" id="hero-title">Edição de vídeo para <em>marcas e criadores.</em></h1>
+            <p class="showcase-lead">Sou Pedro Simões. Edito criativos, VSLs e vídeos para redes sociais, com foco em ritmo, clareza e retenção.</p>
+            <div class="showcase-actions">
+              <a class="btn btn-light" href="#trabalhos"><span>Ver trabalhos</span><span class="btn-icon"><svg class="i"><use href="#i-down"/></svg></span></a>
+              <a class="btn btn-ghost" data-wa href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer">Falar no WhatsApp <svg class="i"><use href="#i-arrow"/></svg></a>
             </div>
           </div>
-
-          <div class="wrap hero-content">
-            <p class="eyebrow hero-in" style="--d:0"><i class="dot"></i> Editor de vídeo · Agenda aberta</p>
-            <h1 class="display hero-title" id="hero-title">
-              <span class="ln"><span style="--d:1">Edição que <em>prende</em></span></span>
-              <span class="ln"><span style="--d:2">atenção e faz sua</span></span>
-              <span class="ln"><span style="--d:3">mensagem <em>vender.</em></span></span>
-            </h1>
-            <div class="hero-bottom">
-              <p class="hero-lead hero-in" style="--d:4">
-                Sou <strong>Pedro Simões</strong>. Edito criativos, VSLs e conteúdos para quem precisa de vídeo que performa —
-                do primeiro segundo até o clique.
-              </p>
-              <div class="hero-ctas hero-in" style="--d:5">
-                <a class="btn btn-light" href="#trabalhos" data-magnetic><span>Ver trabalhos</span><span class="btn-icon"><svg class="i"><use href="#i-down"/></svg></span></a>
-                <a class="btn btn-ghost" data-wa href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer"><span>Falar no WhatsApp</span></a>
-              </div>
-              <button class="hero-watch hero-in" style="--d:6" type="button" data-open-video="presentation" data-video-title="Vídeo de apresentação" data-cursor="play">
-                <span class="hero-watch-icon"><svg class="i"><use href="#i-play"/></svg></span><span>Assistir com som</span>
-              </button>
-            </div>
-          </div>
+          <figure class="showcase-feature">
+            <a class="showcase-poster" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Assistir ao showreel PH Motions, 2 minutos">
+              <img src="videos/PH-Motions.jpg" alt="" width="1280" height="720" fetchpriority="high">
+              <span class="film-name"><small>PH MOTIONS</small>Showreel</span>
+              <span class="film-play"><svg class="i"><use href="#i-play"/></svg>Assistir</span>
+              <span class="film-duration">02:00</span>
+            </a>
+            <figcaption class="film-rail" aria-label="Ir para um trecho do showreel">
+              <a href="videos/PH-Motions.mp4#t=0" data-chapter="0"><span>00:00</span>Atenção</a>
+              <a href="videos/PH-Motions.mp4#t=38.6" data-chapter="38.6"><span>00:39</span>Edição</a>
+              <a href="videos/PH-Motions.mp4#t=53.5" data-chapter="53.5"><span>00:54</span>Ritmo e som</a>
+              <a href="videos/PH-Motions.mp4#t=88.95" data-chapter="88.95"><span>01:29</span>Meu trabalho</a>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <!-- ============ FAIXA ============ -->
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker-track" data-marquee>
-          <div class="ticker-group">
-            <span>Criativos de performance</span><i>✦</i><span><em>VSL</em></span><i>✦</i><span>Reels &amp; TikTok</span><i>✦</i><span><em>TikTok Shop</em></span><i>✦</i><span>YouTube</span><i>✦</i><span><em>Motion design</em></span><i>✦</i><span>Sound design</span><i>✦</i><span><em>Color grading</em></span><i>✦</i>
-          </div>
-          <div class="ticker-group">
-            <span>Criativos de performance</span><i>✦</i><span><em>VSL</em></span><i>✦</i><span>Reels &amp; TikTok</span><i>✦</i><span><em>TikTok Shop</em></span><i>✦</i><span>YouTube</span><i>✦</i><span><em>Motion design</em></span><i>✦</i><span>Sound design</span><i>✦</i><span><em>Color grading</em></span><i>✦</i>
-          </div>
-        </div>
+      <div class="wrap consent-wrap"><aside class="privacy-banner" data-privacy-banner hidden aria-label="Preferências de privacidade">
+      <p>Posso medir visitas, cliques e reproduções para melhorar o portfólio? <button class="privacy-link" type="button" data-privacy-settings>Ver detalhes</button></p>
+      <div>
+        <button class="btn btn-ghost" type="button" data-consent="denied">Recusar</button>
+        <button class="btn btn-light" type="button" data-consent="granted">Permitir métricas</button>
       </div>
-
-      <!-- ============ MANIFESTO ============ -->
-      <section class="statement" aria-label="Manifesto">
-        <div class="wrap statement-inner">
-          <p class="label" data-reveal><b>(00)</b> Manifesto</p>
-          <p class="statement-text" data-words>
-            Edição não é só cortar. É decidir o que o seu público vê, sente e entende em cada segundo — pra ele não ir embora antes da mensagem chegar.
-          </p>
-          <p class="statement-sign" data-reveal>— Pedro Simões</p>
-        </div>
-      </section>
-
+    </aside></div>
       <!-- ============ TRABALHOS ============ -->
       <section class="work" id="trabalhos" aria-labelledby="work-title">
         <div class="wrap">
@@ -219,8 +191,55 @@
             </p>
           </div>
 
-          <div class="grid" data-work-grid>
-            <!-- Cards gerados a partir da lista PROJETOS em script.js -->
+          <div class="case-grid" data-work-grid>
+            <article class="case-card">
+              <a class="case-poster" href="videos/bastidores.mp4" data-open-video="bastidores" data-case-preview="bastidores" data-video-title="Bastidores com Renato Cariani" aria-label="Assistir ao vídeo Bastidores com Renato Cariani">
+                <img src="videos/bastidores.jpg" alt="" loading="lazy" decoding="async" />
+                <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
+              </a>
+              <div class="case-body">
+                <p class="case-label">01 · Bastidores · Vertical</p>
+                <h3>Bastidores com Renato Cariani</h3>
+                <p>Uma história construída com cortes, ritmo e trilha a partir de registros de bastidores.</p>
+                <details class="case-details"><summary>Detalhes da edição</summary>
+                  <dl><div><dt>Objetivo</dt><dd>Organizar os registros de bastidores em uma narrativa curta.</dd></div><div><dt>Edição</dt><dd>Seleção de cenas, ritmo, cortes e trilha.</dd></div><div><dt>Entrega</dt><dd>Vídeo vertical.</dd></div></dl>
+                </details>
+                <a class="case-link case-page-link" href="projetos/bastidores.html">Página do projeto <span aria-hidden="true">→</span></a>
+                <a class="case-link" href="videos/bastidores.mp4" data-open-video="bastidores" data-video-title="Bastidores com Renato Cariani">Assistir ao vídeo <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="case-card">
+              <a class="case-poster" href="videos/edu-grimaldi.mp4" data-open-video="edu" data-case-preview="edu" data-video-title="A luta por trás da luta" aria-label="Assistir ao vídeo A luta por trás da luta">
+                <img src="videos/edu-grimaldi.jpg" alt="" loading="lazy" decoding="async" />
+                <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
+              </a>
+              <div class="case-body">
+                <p class="case-label">02 · Edu Grimaldi · Vertical</p>
+                <h3>A luta por trás da luta</h3>
+                <p>Storytelling com legendas e imagens de apoio, do tatame aos negócios.</p>
+                <details class="case-details"><summary>Detalhes da edição</summary>
+                  <dl><div><dt>Objetivo</dt><dd>Contar a trajetória em formato curto.</dd></div><div><dt>Edição</dt><dd>Ritmo narrativo, legendas e imagens de apoio.</dd></div><div><dt>Entrega</dt><dd>Vídeo vertical.</dd></div></dl>
+                </details>
+                <a class="case-link case-page-link" href="projetos/edu-grimaldi.html">Página do projeto <span aria-hidden="true">→</span></a>
+                <a class="case-link" href="videos/edu-grimaldi.mp4" data-open-video="edu" data-video-title="A luta por trás da luta">Assistir ao vídeo <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="case-card">
+              <a class="case-poster" href="videos/clovis-editado.mp4" data-open-video="clovis" data-case-preview="clovis" data-video-title="Clóvis de Barros Filho" aria-label="Assistir ao vídeo Clóvis de Barros Filho">
+                <img src="videos/clovis-editado.jpg" alt="" loading="lazy" decoding="async" />
+                <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
+              </a>
+              <div class="case-body">
+                <p class="case-label">03 · Market Makers · Vertical</p>
+                <h3>Clóvis de Barros Filho</h3>
+                <p>Um trecho de podcast adaptado para o feed com reenquadramento e legendas.</p>
+                <details class="case-details"><summary>Detalhes da edição</summary>
+                  <dl><div><dt>Objetivo</dt><dd>Adaptar uma conversa horizontal para o feed.</dd></div><div><dt>Edição</dt><dd>Reenquadramento, cortes, cor e legendas.</dd></div><div><dt>Entrega</dt><dd>Corte vertical pronto para publicação.</dd></div></dl>
+                </details>
+                <a class="case-link case-page-link" href="projetos/clovis.html">Página do projeto <span aria-hidden="true">→</span></a>
+                <a class="case-link" href="videos/clovis-editado.mp4" data-open-video="clovis" data-video-title="Clóvis de Barros Filho">Assistir ao vídeo <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -243,11 +262,13 @@
             </p>
           </div>
 
-          <!-- Comparação simples para quem desativou animações ou economiza dados -->
-          <div class="ba-grid">
+          <div class="ba-mode"><button class="btn btn-ghost" type="button" data-ba-toggle aria-expanded="false" aria-controls="ba-guide" hidden><span>Ver edição passo a passo</span></button></div>
+          <!-- Comparação rápida -->
+          <div class="ba-quick" role="group" aria-label="Comparar versões"><button type="button" data-quick-choice="before" aria-pressed="true">Antes</button><button type="button" data-quick-choice="after" aria-pressed="false">Depois</button></div>
+          <div class="ba-grid" data-ba-quick>
             <figure class="ba-item ba-before" data-reveal>
               <button class="ba-media" type="button" data-open-video="clovis-bruto" data-video-title="Antes — Material bruto" aria-label="Assistir o material bruto com som">
-                <video class="work-preview-video" data-preview="clovis-bruto" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+                <img class="ba-poster" src="videos/clovis-bruto.jpg" alt="" loading="lazy" decoding="async" />
                 <span class="ba-tag">Antes</span>
                 <span class="card-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </button>
@@ -258,7 +279,7 @@
 
             <figure class="ba-item ba-after" data-reveal>
               <button class="ba-media" type="button" data-open-video="clovis" data-video-title="Depois — Corte Clóvis de Barros Filho" aria-label="Assistir o vídeo editado com som">
-                <video class="work-preview-video" data-preview="clovis" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+                <img class="ba-poster" src="videos/clovis-editado.jpg" alt="" loading="lazy" decoding="async" />
                 <span class="ba-tag ba-tag--on">Depois</span>
                 <span class="card-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </button>
@@ -268,9 +289,10 @@
         </div>
 
         <!-- A rolagem aplica a edição sobre o bruto: js em "Antes e depois" no script.js -->
-        <div class="ba-track" data-ba-track>
+        <div class="ba-track" id="ba-guide" data-ba-track>
         <div class="ba-pin" data-ba-pin>
           <div class="wrap ba-layout">
+            <div class="ba-guide-steps">
             <ol class="ba-steps" data-ba-steps>
               <li class="ba-step is-on is-cur"><span class="ba-step-n">01</span><div><strong>Material bruto</strong><p>Assim o podcast chegou: horizontal, sem cor e sem legenda. Aqui, só com os cortes já feitos.</p></div></li>
               <li class="ba-step"><span class="ba-step-n">02</span><div><strong>Vertical</strong><p>O quadro sai do horizontal e vira vertical, no formato do feed.</p></div></li>
@@ -279,6 +301,8 @@
               <li class="ba-step"><span class="ba-step-n">05</span><div><strong>Legenda</strong><p>A fala aparece na tela para quem assiste sem som.</p></div></li>
               <li class="ba-step"><span class="ba-step-n">06</span><div><strong>Trilha</strong><p>A música entra por baixo da voz e fecha o corte.</p></div></li>
             </ol>
+            <button class="ba-exit" type="button" data-ba-exit>Voltar à comparação rápida</button>
+            </div>
             <div class="ba-stage" data-ba-stage>
               <video class="ba-source" data-preview="ba-processo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
               <span class="ba-frame" data-ba-frame aria-hidden="true"></span>
@@ -387,7 +411,7 @@
             </li>
             <li class="svc" data-reveal data-svc-preview="bastidores">
               <span class="svc-num">03</span>
-              <h3 class="svc-name">Vídeos virais &amp; short-form</h3>
+              <h3 class="svc-name">Vídeos curtos e short-form</h3>
               <div class="svc-body">
                 <p>Reels, TikTok e Shorts com cortes rápidos, legendas dinâmicas e retenção do primeiro ao último segundo.</p>
                 <ul class="tags"><li>Reels</li><li>TikTok</li><li>Shorts</li></ul>
@@ -410,6 +434,7 @@
               </div>
             </li>
           </ul>
+          <p class="service-delivery">Os formatos de entrega, o prazo e a quantidade de ajustes são combinados no briefing. Posso adaptar o vídeo para versões verticais, horizontais ou quadradas.</p>
         </div>
         <div class="svc-float" aria-hidden="true" data-svc-float>
           <video class="work-preview-video" muted loop playsinline preload="none" tabindex="-1"></video>
@@ -467,24 +492,24 @@
 
           <div class="faq-list">
             <div class="qa" data-reveal>
-              <button class="qa-q" type="button" aria-expanded="false"><span>Quais tipos de vídeo você edita?</span><i class="plus" aria-hidden="true"></i></button>
-              <div class="qa-a"><div><p>Conteúdos curtos e longos, criativos de performance, VSLs, vídeos para e-commerce e TikTok Shop, Reels, Shorts e materiais para negócios digitais.</p></div></div>
+              <button class="qa-q" type="button" aria-expanded="false" aria-controls="faq-resposta-1"><span>Quais tipos de vídeo você edita?</span><i class="plus" aria-hidden="true"></i></button>
+              <div class="qa-a" id="faq-resposta-1" hidden><div><p>Conteúdos curtos e longos, criativos de performance, VSLs, vídeos para e-commerce e TikTok Shop, Reels, Shorts e materiais para negócios digitais.</p></div></div>
             </div>
             <div class="qa" data-reveal>
-              <button class="qa-q" type="button" aria-expanded="false"><span>O que você precisa para começar?</span><i class="plus" aria-hidden="true"></i></button>
-              <div class="qa-a"><div><p>Material bruto, objetivo do vídeo, referências e informações sobre público, formato e plataforma. Se algo ainda não estiver definido, alinhamos no briefing.</p></div></div>
+              <button class="qa-q" type="button" aria-expanded="false" aria-controls="faq-resposta-2"><span>O que você precisa para começar?</span><i class="plus" aria-hidden="true"></i></button>
+              <div class="qa-a" id="faq-resposta-2" hidden><div><p>Material bruto, objetivo do vídeo, referências e informações sobre público, formato e plataforma. Se algo ainda não estiver definido, alinhamos no briefing.</p></div></div>
             </div>
             <div class="qa" data-reveal>
-              <button class="qa-q" type="button" aria-expanded="false"><span>Como funcionam prazo e revisões?</span><i class="plus" aria-hidden="true"></i></button>
-              <div class="qa-a"><div><p>Prazo e quantidade de ajustes são combinados antes do início, de acordo com formato, duração e complexidade de cada projeto. Sem surpresa no meio do caminho.</p></div></div>
+              <button class="qa-q" type="button" aria-expanded="false" aria-controls="faq-resposta-3"><span>Como funcionam prazo e revisões?</span><i class="plus" aria-hidden="true"></i></button>
+              <div class="qa-a" id="faq-resposta-3" hidden><div><p>Prazo e quantidade de ajustes são combinados antes do início, de acordo com formato, duração e complexidade de cada projeto. Sem surpresa no meio do caminho.</p></div></div>
             </div>
             <div class="qa" data-reveal>
-              <button class="qa-q" type="button" aria-expanded="false"><span>Você adapta o vídeo para diferentes plataformas?</span><i class="plus" aria-hidden="true"></i></button>
-              <div class="qa-a"><div><p>Sim. A entrega pode ser vertical, horizontal ou quadrada, conforme as plataformas definidas no briefing.</p></div></div>
+              <button class="qa-q" type="button" aria-expanded="false" aria-controls="faq-resposta-4"><span>Você adapta o vídeo para diferentes plataformas?</span><i class="plus" aria-hidden="true"></i></button>
+              <div class="qa-a" id="faq-resposta-4" hidden><div><p>Sim. A entrega pode ser vertical, horizontal ou quadrada, conforme as plataformas definidas no briefing.</p></div></div>
             </div>
             <div class="qa" data-reveal>
-              <button class="qa-q" type="button" aria-expanded="false"><span>Como peço um orçamento?</span><i class="plus" aria-hidden="true"></i></button>
-              <div class="qa-a"><div><p>Use o briefing rápido logo abaixo — ele chega pronto no meu WhatsApp — ou me mande um e-mail. Com o escopo em mãos, preparo uma proposta sob medida.</p></div></div>
+              <button class="qa-q" type="button" aria-expanded="false" aria-controls="faq-resposta-5"><span>Como peço um orçamento?</span><i class="plus" aria-hidden="true"></i></button>
+              <div class="qa-a" id="faq-resposta-5" hidden><div><p>Use o briefing rápido logo abaixo — ele chega pronto no meu WhatsApp — ou me mande um e-mail. Com o escopo em mãos, preparo uma proposta sob medida.</p></div></div>
             </div>
           </div>
         </div>
@@ -548,8 +573,8 @@
             </fieldset>
 
             <label class="brief-note">
-              <span>Algo mais? <em>(opcional)</em></span>
-              <textarea name="nota" rows="2" maxlength="400" placeholder="Ex.: já tenho o material gravado e quero algo no estilo do vídeo X."></textarea>
+              <span>Plataforma, objetivo ou referências <em>(opcional)</em></span>
+              <textarea name="nota" rows="2" maxlength="400" placeholder="Ex.: Reels para apresentar meu produto. Já tenho o material gravado."></textarea>
             </label>
 
             <a class="btn btn-dark brief-send" data-brief-send data-magnetic href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer">
@@ -579,6 +604,7 @@
         <p class="wordmark" data-wordmark aria-hidden="true">Pedro Simões</p>
         <div class="footer-bottom">
           <span>© <span data-year>2026</span> PH Motions · Pedro Simões</span>
+          <button class="privacy-link" type="button" data-privacy-settings>Privacidade e métricas</button>
           <a class="to-top" href="#top">Voltar ao topo ↑</a>
         </div>
       </div>
@@ -629,13 +655,46 @@
       </div>
     </dialog>
 
+    
+    <dialog class="privacy-dialog" data-privacy-dialog aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacidade e métricas</h2>
+      <p>A medição opcional envia ao Supabase dados sobre páginas, origem da visita, cliques, reproduções e dimensões da tela. Um identificador no navegador ajuda a contar visitas. Você pode mudar sua escolha a qualquer momento ou escrever para editorpedro01@gmail.com.</p>
+      <div>
+        <button class="btn btn-ghost" type="button" data-consent="denied">Desativar métricas</button>
+        <button class="btn btn-light" type="button" data-consent="granted">Permitir métricas</button>
+        <button class="privacy-link" type="button" data-privacy-close>Fechar</button>
+      </div>
+    </dialog>
+
+    <dialog class="reel-dialog" data-reel aria-labelledby="reel-title" data-lenis-prevent>
+      <div class="reel-inner">
+        <header class="reel-header">
+          <h2 id="reel-title">PH Motions · Showreel</h2>
+          <button class="reel-close" type="button" data-reel-close aria-label="Fechar showreel" autofocus>×</button>
+        </header>
+        <video data-reel-video data-video-title="PH Motions · Showreel" controls playsinline preload="none" poster="videos/PH-Motions.jpg" aria-label="Showreel de Pedro Simões">
+          <track kind="captions" label="Português" srclang="pt-BR" src="videos/PH-Motions.vtt">
+        </video>
+        <p role="status" data-reel-status hidden></p>
+        <nav class="film-rail" aria-label="Capítulos do showreel"><a href="videos/PH-Motions.mp4#t=0" data-chapter="0"><span>00:00</span>Atenção</a>
+              <a href="videos/PH-Motions.mp4#t=38.6" data-chapter="38.6"><span>00:39</span>Edição</a>
+              <a href="videos/PH-Motions.mp4#t=53.5" data-chapter="53.5"><span>00:54</span>Ritmo e som</a>
+              <a href="videos/PH-Motions.mp4#t=88.95" data-chapter="88.95"><span>01:29</span>Meu trabalho</a></nav>
+        <div class="film-footer">
+          <button class="film-cc" type="button" aria-pressed="false" data-cc>CC · Legendas</button>
+          <a class="case-link" href="https://wa.me/5511933596263?text=Ol%C3%A1%2C%20Pedro%21%20Vi%20seu%20showreel%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">Falar com Pedro ↗</a>
+        </div>
+      </div>
+    </dialog>
+
     <div class="toast" data-toast role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20261104a" defer></script>
+    <script src="script.js?v=20261231b" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="analytics.js?v=20261030" defer></script>
+    <script src="portfolio-updates.js?v=20261231b" defer></script>
   </body>
 </html>
+

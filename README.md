@@ -1,23 +1,21 @@
-# PH Motions — Pedro Simões, editor de vídeo
+# PH Motions · Pedro Simões
 
-Portfólio estático (HTML, CSS e JavaScript) publicado no GitHub Pages em https://phmotions.com.br.
+O [portfólio](https://phmotions.com.br/) é estático e usa HTML, CSS e JavaScript. O GitHub Pages serve a raiz do projeto.
 
-## Estrutura
+## Showreel
 
-- `index.html`: conteúdo e estrutura das seções (abertura, manifesto, trabalhos, sobre, serviços, processo, FAQ, contato).
-- `style.css`: identidade visual (editorial: preto, marfim e dourado), responsividade e animações em CSS.
-- `script.js`: lista de vídeos, player, rolagem suave, animações ligadas à rolagem e briefing para o WhatsApp.
-- `analytics-config.js` / `analytics.js`: métricas enviadas ao Supabase (lidas pelo painel em `dashboard/`).
-- `og-image.png`: imagem que aparece quando o link é compartilhado (WhatsApp, Instagram, LinkedIn).
+O filme está em `videos/PH-Motions.mp4`. A capa vem do primeiro quadro e as legendas opcionais estão em `videos/PH-Motions.vtt`. O MP4 só é associado ao player quando o visitante abre o filme. Os links aos capítulos em `index.html` funcionam também como links diretos com tempo inicial. Ao trocar o vídeo, revise os tempos nas duas barras, a duração, a capa e as legendas.
 
-Bibliotecas carregadas por CDN: GSAP + ScrollTrigger (animações na rolagem) e Lenis (rolagem suave).
-Se elas não carregarem, o site continua funcionando sem as animações.
+## Trabalhos
 
-## Como adicionar um vídeo novo
+1. Salve o MP4, a capa JPG e a prévia curta em `videos/`. Confira os créditos.
+2. Cadastre o trabalho na lista `PROJETOS` de `script.js`. Copie um cartão em `index.html` e use o mesmo identificador.
+3. Inclua a página em `projetos/` com seu endereço canônico e adicione esse endereço ao `sitemap.xml`.
 
-1. Suba o vídeo (MP4, otimizado para web) no Dropbox e copie o link de compartilhamento.
-2. Troque o final do link `&dl=0` por `&raw=1`.
-3. Em `script.js`, dentro de `PROJETOS`, copie um bloco e troque `id` (único), `categoria`, `titulo`,
-   `formato` (`vertical` ou `horizontal`), `url` e `resumo`.
+## Testes
 
-O card aparece sozinho na grade de trabalhos e entra na sequência do player.
+Execute `node --test tests/portfolio.test.cjs` e sirva a pasta por HTTP. Confira os capítulos, o botão de legendas, o foco ao fechar o vídeo, o menu, a comparação no celular e o briefing. Teste também com movimento reduzido.
+
+## Métricas
+
+A página inicial carrega `analytics.js` somente após a escolha de permitir métricas. A preferência pode ser alterada no rodapé. Os testes em localhost não enviam eventos. O painel em `dashboard/` e o banco têm implantação independente. Confira o esquema efetivamente instalado antes de modificar a autenticação ou os relatórios.

@@ -28,7 +28,9 @@
   const deviceType = innerWidth <= 760 ? 'mobile' : innerWidth <= 1100 ? 'tablet' : 'desktop';
   const clean = value => value == null ? null : String(value).slice(0, 240);
 
+  let warned = false;
   const track = (eventName, extra = {}) => {
+    try { if (storage.getItem("ph_analytics_consent") !== "granted") return; } catch (_) { return; }
     if (!eventName) return;
     const payload = {
       visitor_id: visitorId,
@@ -54,12 +56,16 @@
       method: 'POST',
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`,
         'Content-Type': 'application/json',
         Prefer: 'return=minimal'
       },
       body: JSON.stringify(payload),
       keepalive: true
+    }).then(response => {
+      if (!response.ok && !warned) {
+        warned = true;
+        console.warn('A coleta de métricas recebeu uma resposta de erro. Verifique o esquema do Supabase.');
+      }
     }).catch(() => {});
   };
 
@@ -142,9 +148,7 @@
   const accrueVideo = (video, state) => {
     if (!state || state.watchSince == null) return;
     const now = Date.now();
-    if (!video.paused && !video.ended && document.visibilityState === 'visible') {
-      state.pendingWatch += Math.max(0, (now - state.watchSince) / 1000);
-    }
+    state.pendingWatch += Math.max(0, (now - state.watchSince) / 1000);
     state.watchSince = (!video.paused && !video.ended && document.visibilityState === 'visible') ? now : null;
   };
   const flushVideo = (video, state) => {
@@ -157,7 +161,7 @@
   };
 
   const attachVideo = video => {
-    if (!video || attached.has(video) || video.classList.contains('work-preview-video')) return;
+    if (!video || attached.has(video) || !video.matches('[data-pl-video], [data-reel-video]')) return;
     attached.add(video);
     const state = { name: '', milestones: new Set(), watchSince: null, pendingWatch: 0 };
     videoStates.set(video, state);

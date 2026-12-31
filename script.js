@@ -1,13 +1,11 @@
 /* Pedro Simões — interações do portfólio */
 (() => {
   'use strict';
-  window.__psBooted = true;
 
   /* ==========================================================================
      CONFIGURAÇÃO
      Para adicionar um trabalho novo: coloque o vídeo em /videos, copie um bloco
-     dentro de PROJETOS e troque id, textos, url e poster. O card aparece
-     sozinho na grade de trabalhos e entra na sequência do player.
+     dentro de PROJETOS e troque id, textos, url e poster. Inclua também o cartão em index.html e a página do projeto.
      ========================================================================== */
 
   const WHATSAPP = '5511933596263';
@@ -137,45 +135,28 @@
   $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
 
   /* ==========================================================================
-     Grade de trabalhos (gerada a partir de PROJETOS)
+     Prévias dos cartões de projetos
      ========================================================================== */
 
-  const grid = $('[data-work-grid]');
-  if (grid) {
-    const frag = document.createDocumentFragment();
-    PROJETOS.forEach((p, i) => {
-      const wide = p.formato === 'horizontal';
-      const nome = `${p.categoria} — ${p.titulo}`;
-      const card = document.createElement('article');
-      card.className = `card${wide ? ' card--wide' : ''}`;
-      card.setAttribute('data-reveal', '');
-      card.innerHTML = `
-        <button class="card-media" type="button" data-open-video="${esc(p.id)}" data-video-title="${esc(nome)}" data-cursor="play" aria-label="Assistir ${esc(nome)}">
-          <span class="card-fallback" aria-hidden="true">${esc(p.categoria)}</span>
-          <video class="work-preview-video" data-preview="${esc(p.id)}" data-lazy-group="work" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          <span class="card-tag" aria-hidden="true">${esc(p.categoria)}</span>
-          <span class="card-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
-        </button>
-        <div class="card-meta">
-          <span class="card-num">${pad(i + 1)}</span>
-          <div><h3 class="card-title">${esc(p.titulo)}</h3><p class="card-cat">${esc(p.categoria)} · ${wide ? 'Horizontal' : 'Vertical'}</p></div>
-          <span class="card-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow"/></svg></span>
-        </div>`;
-      card.querySelector('.card-meta').addEventListener('click', () => card.querySelector('.card-media').click());
-      frag.appendChild(card);
+  // Os cartões estão no HTML para funcionarem também sem JavaScript.
+  if (finePointer && canAutoplay) {
+    $$('[data-case-preview]').forEach(link => {
+      let preview;
+      link.addEventListener('pointerenter', () => {
+        const project = VIDEOS[link.dataset.casePreview];
+        if (!project || !project.preview) return;
+        if (!preview) {
+          preview = document.createElement('video');
+          preview.muted = true; preview.loop = true; preview.playsInline = true;
+          preview.setAttribute('aria-hidden', 'true');
+          preview.src = project.preview;
+          preview.addEventListener('playing', () => { if (link.matches(':hover')) link.classList.add('is-playing'); });
+          link.prepend(preview);
+        }
+        safePlay(preview);
+      });
+      link.addEventListener('pointerleave', () => { link.classList.remove('is-playing'); if (preview) preview.pause(); });
     });
-
-    const cta = document.createElement('article');
-    cta.className = 'card card--wide card--cta';
-    cta.setAttribute('data-reveal', '');
-    cta.innerHTML = `
-      <a class="card-cta" href="#contato">
-        <small>Seu projeto</small>
-        <strong>O próximo trabalho aqui pode ser <em>o seu.</em></strong>
-        <span class="btn btn-dark"><span>Vamos conversar</span><span class="btn-icon"><svg class="i"><use href="#i-arrow"/></svg></span></span>
-      </a>`;
-    frag.appendChild(cta);
-    grid.appendChild(frag);
   }
 
   /* ==========================================================================
@@ -204,7 +185,7 @@
   const suspendPreviews = on => {
     previewsSuspended = on;
     previews.forEach(v => {
-      if (on) v.pause();
+      if (on || (v.dataset.preview === 'ba-processo' && root.classList.contains('ba-static'))) v.pause();
       else if (v._visible && shouldAutoplay(v)) safePlay(v);
     });
   };
@@ -221,6 +202,7 @@
       entries.forEach(e => {
         const v = e.target;
         v._visible = e.isIntersecting;
+        if (v.dataset.preview === 'ba-processo' && root.classList.contains('ba-static')) return;
         if (e.isIntersecting) {
           loadPreview(v);
           if (shouldAutoplay(v) && !previewsSuspended) safePlay(v);
@@ -241,7 +223,7 @@
       warm.observe(workSection);
     }
   } else {
-    previews.forEach(v => { loadPreview(v); if (shouldAutoplay(v)) safePlay(v); });
+    previews.forEach(v => { if(v.dataset.preview === 'ba-processo') return; loadPreview(v); if (shouldAutoplay(v)) safePlay(v); });
   }
 
   document.addEventListener('visibilitychange', () => suspendPreviews(document.hidden || playerOpen));
@@ -262,6 +244,11 @@
       requestAnimationFrame(raf);
     }
   }
+
+  document.querySelector('[data-reel]')?.addEventListener('toggle', event => {
+    if(event.target.open) { lenis?.stop(); suspendPreviews(true); }
+    else { if (!menuOpen && !playerOpen) lenis?.start(); suspendPreviews(document.hidden || playerOpen); }
+  });
 
   const intro = $('[data-intro]');
   let ready = false;
@@ -299,9 +286,11 @@
     if (!menu || menuOpen) return;
     menuOpen = true;
     clearTimeout(menuTimer);
-    menu.hidden = false;
+    menu.hidden = false; menu.inert = false;
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
     root.classList.add('menu-open');
+    document.querySelectorAll('main, .footer, .dock').forEach(el => { el.inert = true; });
+    requestAnimationFrame(() => { if (menuOpen) $('a', menu)?.focus(); });
     menuBtn.setAttribute('aria-expanded', 'true');
     $('.menu-btn-label', menuBtn).textContent = 'Fechar';
     if (header) header.classList.remove('is-hidden');
@@ -309,11 +298,14 @@
     updateDock();
   };
 
-  const closeMenu = () => {
+  const closeMenu = (restoreFocus = true) => {
     if (!menu || !menuOpen) return;
     menuOpen = false;
+    menu.inert = true;
     menu.classList.remove('is-open');
     root.classList.remove('menu-open');
+    document.querySelectorAll('main, .footer, .dock').forEach(el => { el.inert = false; });
+    if (restoreFocus) menuBtn.focus();
     menuBtn.setAttribute('aria-expanded', 'false');
     $('.menu-btn-label', menuBtn).textContent = 'Menu';
     if (lenis) lenis.start(); else document.body.style.overflow = '';
@@ -322,7 +314,15 @@
   };
 
   if (menuBtn) menuBtn.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { closeMenu(); menuBtn.focus(); } });
+  document.addEventListener('keydown', e => {
+    if (!menuOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
+    if (e.key !== 'Tab') return;
+    const items = [menuBtn, ...menu.querySelectorAll('a[href], button:not([disabled])')];
+    const index = items.indexOf(document.activeElement);
+    if (e.shiftKey && index <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (!e.shiftKey && (index < 0 || index === items.length - 1)) { e.preventDefault(); items[0].focus(); }
+  });
   media('(min-width: 1025px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
 
   /* ---------- Links internos com rolagem suave ---------- */
@@ -341,7 +341,11 @@
     if (!a) return;
     const hash = a.getAttribute('href');
     if (hash.length < 2) return;
-    closeMenu();
+    if (menuOpen) {
+      closeMenu(false);
+      const target = document.getElementById(hash.slice(1));
+      if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    }
     if (!scrollToHash(hash)) return;
     e.preventDefault();
     history.replaceState(null, '', hash === '#top' ? location.pathname + location.search : hash);
@@ -391,13 +395,25 @@
     $$('#contato, .footer, .ba-pin').forEach(b => dockIO.observe(b));
 
     const navLinks = $$('[data-nav-link]');
-    const navIO = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === `#${e.target.id}`));
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main section[id]').forEach(s => navIO.observe(s));
+    const sections = $$('main section[id]');
+    let activeSection;
+    const syncNav = () => {
+      let current = '';
+      for (const s of sections) {
+        if (s.getBoundingClientRect().top <= innerHeight * .38) current = s.id;
+      }
+      if(current === 'antes-depois') current='trabalhos';
+      if(current === activeSection) return;
+      activeSection = current;
+      for (const link of navLinks) {
+        const active = link.hash === '#' + current;
+        link.classList.toggle('is-active',active);
+        if (active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+      }
+    };
+    window.addEventListener('scroll',syncNav,{passive:true});
+    window.addEventListener('resize',syncNav);
+    syncNav();
   }
 
   /* ==========================================================================
@@ -534,8 +550,14 @@
   const BA_TRILHA = '7gqzyzvzzuurrpnrrnrljggedbbbaehiddbehfceea9656435afkqpoolkiijiijtzqrrsvlboiibdokjklkggkjjintqkgfccaa9aca87656876554gmljcclpj9hh75gqrxxyrrupmmljkjhgilhcitqjfeyhfgedfgfddhoqmgkntnlllnkggegmnmgfiqryvklhekomchgjjgtytvzxwvtqoppqqsspnkkjikjgghhhggginrwyyorsrmhillmjhhihjlkkkljifkjzmjhfipkifhhkgimhllkkiglohgggeefejotzvtrilqzzznjllmmjnhlnrrig';
 
   const baPin = $('[data-ba-pin]');
-  if (baPin && !(animate && canAutoplay)) root.classList.add('ba-static');
-  if (baPin && animate && canAutoplay) {
+  const baToggle = $('[data-ba-toggle]');
+  const baExit = $('[data-ba-exit]');
+  let baInitialized = false, baScroll = null;
+  let resumeBa = () => {}, stopBa = () => {};
+  root.classList.add('ba-static');
+  const initBaGuide = () => {
+    if (!baPin || !animate || !canAutoplay || baInitialized) return;
+    baInitialized = true;
     const L = BA_LAYOUT;
     const video = $('video', baPin);
     const stage = $('[data-ba-stage]', baPin);
@@ -745,7 +767,7 @@
       warm.observe(baPin);
     }
 
-    ScrollTrigger.create({
+    baScroll = ScrollTrigger.create({
       trigger: baPin.parentElement,
       start: 'top top',
       end: 'bottom bottom',
@@ -786,7 +808,29 @@
       }
       syncSound();
     });
+    resumeBa = () => { loadPreview(video); if (canAutoplay) safePlay(video); };
+    stopBa = () => { video.pause(); video.muted = true; syncSound(); };
+  };
+  const setBaGuide = on => {
+    if (!baToggle || !baPin) return;
+    if (on) {
+      root.classList.remove('ba-static'); initBaGuide();
+      if (baScroll) baScroll.enable();
+      resumeBa(); refreshLayout(0);
+      requestAnimationFrame(() => baPin.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    } else {
+      stopBa(); if (baScroll) baScroll.disable();
+      root.classList.add('ba-static'); refreshLayout(0);
+      baToggle.focus({ preventScroll: true });
+      $('#antes-depois')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    baToggle.setAttribute('aria-expanded', String(on));
+  };
+  if (baToggle) {
+    baToggle.hidden = !(baPin && animate && canAutoplay);
+    baToggle.addEventListener('click', () => setBaGuide(baToggle.getAttribute('aria-expanded') !== 'true'));
   }
+  baExit?.addEventListener('click', () => setBaGuide(false));
 
   /* ==========================================================================
      Manifesto: acende palavra por palavra
@@ -823,7 +867,7 @@
   const svcItems = $$('.svc');
   const svcFloat = $('[data-svc-float]');
   const svcList = $('[data-svc-list]');
-  if (svcFloat && svcList && finePointer && !reduceMotion) {
+  if (svcFloat && svcList && finePointer && canAutoplay) {
     const fv = $('video', svcFloat);
     fv.muted = true;
     let tx = 0;
@@ -912,9 +956,11 @@
         if (o === qa) return;
         o.classList.remove('is-open');
         $('.qa-q', o).setAttribute('aria-expanded', 'false');
+        $('.qa-a', o).hidden = true;
       });
       qa.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
+      $('.qa-a', qa).hidden = !open;
       refreshLayout();
     });
   });
@@ -968,6 +1014,13 @@
   };
 
   $$('[data-copy]').forEach(btn => {
+    let resetCopy;
+    const check = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    check.setAttribute('class','i copy-check');
+    check.setAttribute('viewBox','0 0 20 20');
+    check.setAttribute('aria-hidden','true');
+    check.innerHTML='<path d="M2 10l5 5L18 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    btn.prepend(check);
     btn.addEventListener('click', async () => {
       const text = btn.dataset.copy;
       let ok = false;
@@ -987,10 +1040,12 @@
       toast(ok ? 'E-mail copiado ✓' : text);
       const label = $('span', btn);
       if (ok && label) {
+        clearTimeout(resetCopy);
+        btn.classList.add('copied');
         label.textContent = 'Copiado';
-        setTimeout(() => { label.textContent = 'Copiar'; }, 2000);
+        resetCopy = setTimeout(() => { btn.classList.remove('copied'); label.textContent = 'Copiar'; }, 2000);
       }
-      track('email_copy');
+      if (ok) track('email_copy');
     });
   });
 
@@ -1173,7 +1228,7 @@
       if (idx < 0) return;
       const nextId = ids[(idx + dir + ids.length) % ids.length];
       load(nextId);
-      track('video_open', { video_name: `${VIDEOS[nextId].categoria} — ${VIDEOS[nextId].titulo}` });
+      track('project_open', { project_name: VIDEOS[nextId].titulo });
     };
     const toggle = () => { if (pv.paused) safePlay(pv); else pv.pause(); };
     const toggleMute = () => { pv.muted = !pv.muted; syncMute(); };
@@ -1285,4 +1340,6 @@
 
   fitWordmark();
   onScroll();
+  window.__psBooted = true;
 })();
+
