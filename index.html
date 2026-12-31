@@ -50,8 +50,8 @@
     <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" type="image/webp" href="img/pedro-capa-1026.webp" imagesrcset="img/pedro-capa-680.webp 680w, img/pedro-capa-1026.webp 1026w" imagesizes="(max-width: 900px) 112vw, 52vw" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20270102a" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20270102a" />
+    <link rel="stylesheet" href="style.css?v=20270103a" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20270103a" />
 
     <script type="application/ld+json">
       {
@@ -246,6 +246,40 @@
         </div>
       </section>
 
+      <!-- ============ SHOWREEL ============ -->
+      <section class="reel" id="showreel" data-reel aria-labelledby="reel-title">
+        <div class="wrap reel-in">
+          <div class="reel-topo">
+            <h2 class="h2" id="reel-title" data-reveal-lines><span class="ln"><span>Como eu <em>penso</em> a edição</span></span></h2>
+            <p data-reveal>Em 2 minutos: o que eu faço e por que a edição decide se o seu cliente fica ou vai embora.</p>
+          </div>
+          <div class="reel-tela" data-reel-tela>
+            <img src="videos/PH-Motions-capa-1280.webp" srcset="videos/PH-Motions-capa-800.webp 800w, videos/PH-Motions-capa-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 1280px" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+            <video class="reel-previa" data-reel-previa muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+            <video data-reel-video data-video-title="PH Motions · Showreel" src="videos/PH-Motions.mp4" controls playsinline preload="none" aria-label="Showreel de Pedro Simões">
+              <track kind="captions" label="Português" srclang="pt-BR" src="videos/PH-Motions.vtt">
+            </video>
+            <a class="reel-abrir" href="videos/PH-Motions.mp4" data-chapter="0" data-reel-abrir><span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Assistir com som <small>2 minutos</small></span></a>
+            <div class="reel-fim" data-reel-fim hidden>
+              <strong>Agora imagine isso no seu vídeo.</strong>
+              <div>
+                <a class="btn btn-light" href="https://wa.me/5511933596263?text=Ol%C3%A1%2C%20Pedro%21%20Vi%20seu%20showreel%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+                <a class="btn btn-ghost" href="#trabalhos">Ver trabalhos</a>
+              </div>
+              <button type="button" data-reel-rever>Assistir de novo</button>
+            </div>
+          </div>
+          <p class="reel-aviso" role="status" data-reel-status hidden></p>
+          <div class="reel-base">
+            <nav class="film-rail" aria-label="Capítulos do showreel"><a href="videos/PH-Motions.mp4#t=0" data-chapter="0"><span>00:00</span>Atenção</a>
+            <a href="videos/PH-Motions.mp4#t=38.6" data-chapter="38.6"><span>00:39</span>Edição</a>
+            <a href="videos/PH-Motions.mp4#t=53.5" data-chapter="53.5"><span>00:54</span>Ritmo e som</a>
+            <a href="videos/PH-Motions.mp4#t=88.95" data-chapter="88.95"><span>01:29</span>Meu trabalho</a></nav>
+            <button class="film-cc" type="button" aria-pressed="false" data-cc>Legendas</button>
+          </div>
+        </div>
+      </section>
+
       <div class="wrap consent-wrap"><aside class="privacy-banner" data-privacy-banner hidden aria-label="Preferências de privacidade">
       <p>Posso medir visitas, cliques e reproduções para melhorar o portfólio? <button class="privacy-link" type="button" data-privacy-settings>Ver detalhes</button></p>
       <div>
@@ -288,20 +322,10 @@
               </a>
               <a class="obra-info" href="projetos/clovis.html" aria-label="Detalhes do projeto Clóvis de Barros Filho"><b>03</b><span><strong>Clóvis de Barros Filho</strong><small>Corte de podcast, vertical</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </article>
-            <div class="obras-lado">
-              <article class="obra obra--h" data-reveal>
-                <a class="case-poster" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Assistir ao showreel da PH Motions">
-                  <img src="videos/PH-Motions.webp" width="800" height="450" alt="" loading="lazy" decoding="async" />
-                  <span class="obra-tempo">2:00</span>
-                  <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
-                </a>
-                <a class="obra-info" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Abrir o showreel da PH Motions"><b>04</b><span><strong>Showreel PH Motions</strong><small>Motion design, horizontal</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              </article>
-              <a class="obra-convite" href="#contato" data-reveal>
+            <a class="obra-convite" href="#contato" data-reveal>
                 <strong>O próximo vídeo pode ser o seu.</strong>
                 <span>Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
               </a>
-            </div>
           </div>
 
           <!-- "Ver mais" de um cliente: preenchido pelo script.js a partir de MAIS_DO_CLIENTE -->
@@ -726,35 +750,14 @@
       </div>
     </dialog>
 
-    <dialog class="reel-dialog" data-reel aria-labelledby="reel-title" data-lenis-prevent>
-      <div class="reel-inner">
-        <header class="reel-header">
-          <h2 id="reel-title">PH Motions · Showreel</h2>
-          <button class="reel-close" type="button" data-reel-close aria-label="Fechar showreel" autofocus>×</button>
-        </header>
-        <video data-reel-video data-video-title="PH Motions · Showreel" controls playsinline preload="none" poster="videos/PH-Motions.webp" aria-label="Showreel de Pedro Simões">
-          <track kind="captions" label="Português" srclang="pt-BR" src="videos/PH-Motions.vtt">
-        </video>
-        <p role="status" data-reel-status hidden></p>
-        <nav class="film-rail" aria-label="Capítulos do showreel"><a href="videos/PH-Motions.mp4#t=0" data-chapter="0"><span>00:00</span>Atenção</a>
-              <a href="videos/PH-Motions.mp4#t=38.6" data-chapter="38.6"><span>00:39</span>Edição</a>
-              <a href="videos/PH-Motions.mp4#t=53.5" data-chapter="53.5"><span>00:54</span>Ritmo e som</a>
-              <a href="videos/PH-Motions.mp4#t=88.95" data-chapter="88.95"><span>01:29</span>Meu trabalho</a></nav>
-        <div class="film-footer">
-          <button class="film-cc" type="button" aria-pressed="false" data-cc>CC · Legendas</button>
-          <a class="case-link" href="https://wa.me/5511933596263?text=Ol%C3%A1%2C%20Pedro%21%20Vi%20seu%20showreel%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">Falar com Pedro ↗</a>
-        </div>
-      </div>
-    </dialog>
-
     <div class="toast" data-toast role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20270102a" defer></script>
+    <script src="script.js?v=20270103a" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20270102a" defer></script>
+    <script src="portfolio-updates.js?v=20270103a" defer></script>
   </body>
 </html>
 
