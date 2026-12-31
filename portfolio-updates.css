@@ -125,6 +125,8 @@
 .project-intro { max-width: 640px; margin: 0 0 28px; color: var(--muted); font-size: 1.15rem; }
 .project-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .65fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
 .project-video { width: 100%; max-height: 75vh; aspect-ratio: 9 / 16; border-radius: 14px; background: #000; }
+.project-content--h { grid-template-columns: minmax(0, 1fr); }
+.project-video--h { aspect-ratio: 16 / 9; max-width: calc(75vh * 16 / 9); }
 .project-facts { display: grid; gap: 16px; margin: 0 0 24px; }
 .project-facts dt { font-weight: 700; color: var(--gold-soft); }
 .project-facts dd { margin: 0; color: var(--muted); }
@@ -315,13 +317,16 @@
 .obra-convite strong{font:800 clamp(1.4rem,1.9vw,2rem)/1.08 var(--serif);letter-spacing:-.02em;text-wrap:balance}
 .obra-convite span{display:flex;align-items:center;gap:10px;font:600 1.2rem/1 var(--marca)}
 .obra-convite .i{width:18px;height:18px}
+/* Horizontais: três colunas de vídeo e uma de convite, na mesma altura */
+.obras-h{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.7vw,26px);margin-top:clamp(30px,3.4vw,52px);align-items:start}
+.obras-h .obra--h{grid-column:span 3}
 .mais{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .4s,margin .5s var(--ease)}
 .mais[hidden]{display:none}
 .mais.aberto{grid-template-rows:1fr;opacity:1;margin-top:40px}
 .mais>div{min-height:0;overflow:hidden}
 .mais h3{margin:0 0 18px;font:800 1.6rem/1.1 var(--marca)}
 .mais-lista{display:flex;flex-wrap:wrap;gap:clamp(14px,1.5vw,22px);align-items:flex-start}
-.mais-lista .obra{width:calc((100% - 4*clamp(14px,1.5vw,22px))/5)}
+.mais-lista .obra{width:calc((100% - 3*clamp(14px,1.5vw,22px))/4)}
 .mais-lista .obra--h{width:calc((100% - 2*clamp(14px,1.5vw,22px))/3)}
 .mais .obra>strong{margin-top:10px}
 
@@ -348,7 +353,7 @@
 @media (min-width:901px){.sobre-mim{max-width:min(29em,31vw)}#sobre .facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .retrato-texto .h2{font-size:clamp(2.2rem,3.9vw,4.1rem)}
 
-@media (max-width:1180px){.obras{grid-template-columns:repeat(3,minmax(0,1fr))}.obra-convite{grid-column:1/-1;aspect-ratio:auto;min-height:190px}}
+@media (max-width:1180px){}
 @media (max-width:1024px){
   /* No celular a barra de vidro assume o lugar do topo enquanto a pessoa desce */
   .nav{display:flex;gap:0;opacity:0;visibility:hidden;translate:0 -80px;transition:translate .55s var(--ease),opacity .3s,visibility .55s}
@@ -361,7 +366,10 @@
   .obras{display:flex;gap:14px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none;overscroll-behavior-x:contain}
   .obras::-webkit-scrollbar{display:none}
   .obras>.obra{flex:0 0 min(64vw,300px);scroll-snap-align:start}
-  .obra-convite{flex:0 0 min(64vw,300px);aspect-ratio:9/16;align-self:flex-start;scroll-snap-align:end}
+  .obras>.obra:last-child{scroll-snap-align:end}
+  .obras-h{grid-template-columns:1fr;gap:26px}
+  .obras-h .obra--h{grid-column:auto}
+  .obra-convite{aspect-ratio:auto;gap:22px;padding:24px}
   .mais-lista .obra{width:calc(50% - 7px)}
   .mais-lista .obra--h{width:100%}
   .retrato{min-height:0;padding-top:calc(100vw - 72px)}
@@ -550,3 +558,6 @@
   .dep-print strong{margin:0}
   .dep-print figcaption span{margin-top:2px;font-size:.92rem}
 }
+
+/* Player: vídeo horizontal no celular em pé, com as setas abaixo dele em vez de por cima */
+@media (max-width:900px) and (orientation:portrait){.is-h .pl-nav{top:calc(50% + 28.125vw + 34px)}}

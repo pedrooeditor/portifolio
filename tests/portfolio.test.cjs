@@ -25,7 +25,7 @@ test('scripts locais têm sintaxe válida', () => {
 test('cartões apontam para páginas individuais incluídas no sitemap', () => {
   const html = read('index.html');
   const sitemap = read('sitemap.xml');
-  for (const slug of ['bastidores', 'edu-grimaldi', 'clovis']) {
+  for (const slug of ['bastidores', 'edu-grimaldi', 'clovis', 'obsessao', 'beret-bistro']) {
     const link = 'projetos/' + slug + '.html';
     assert.ok(html.includes('href="' + link + '"'));
     assert.ok(sitemap.includes('https://phmotions.com.br/' + link));
@@ -107,4 +107,14 @@ test('a inicialização usa coleções para prévias e seções',()=>{
   const script=read('script.js');
   assert.ok(script.includes("const previews = $$('video[data-preview]')"));
   assert.ok(script.includes("const sections = $$('main section[id]')"));
+});
+test('todo vídeo citado no script existe e tem versão leve quando prometida',()=>{
+  const script=read('script.js');
+  const existe=arq=>assert.ok(fs.statSync(path.join(root,arq)).size>0,arq);
+  for(const m of script.matchAll(/(?:url|preview|poster|leve): '(videos\/[^']+)'/g)) existe(m[1]);
+  const ids=script.match(/COM_LEVE = \[([^\]]+)\]/)[1].match(/[\w-]+/g);
+  for(const id of ids){
+    const url=script.match(new RegExp("id: '"+id+"'[\\s\\S]*?url: '([^']+)'"))[1];
+    existe(url.replace('.mp4','-leve.mp4'));
+  }
 });

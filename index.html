@@ -50,8 +50,8 @@
     <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" type="image/webp" href="img/pedro-capa-1026.webp" imagesrcset="img/pedro-capa-680.webp 680w, img/pedro-capa-1026.webp 1026w" imagesizes="(max-width: 900px) 112vw, 52vw" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20270106a" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20270106a" />
+    <link rel="stylesheet" href="style.css?v=20270107a" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20270107a" />
 
     <script type="application/ld+json">
       {
@@ -329,14 +329,34 @@
               </a>
               <a class="obra-info" href="projetos/clovis.html" aria-label="Detalhes do projeto Clóvis de Barros Filho"><b>03</b><span><strong>Clóvis de Barros Filho</strong><small>Corte de podcast, vertical</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </article>
+            <article class="obra" data-reveal>
+              <a class="case-poster" href="videos/obsessao.mp4" data-open-video="obsessao" data-case-preview="obsessao" data-video-title="Obsessão ganha do talento" aria-label="Assistir ao vídeo Obsessão ganha do talento">
+                <img src="videos/obsessao.webp" width="560" height="996" alt="" loading="lazy" decoding="async" />
+                <span class="obra-tempo">1:00</span>
+                <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
+              </a>
+              <a class="obra-info" href="projetos/obsessao.html" aria-label="Detalhes do projeto Obsessão ganha do talento"><b>04</b><span><strong>Obsessão ganha do talento</strong><small>Motivacional, vertical</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </article>
+          </div>
+
+          <!-- "Ver mais" de um cliente: preenchido pelo script.js a partir de MAIS_DO_CLIENTE -->
+          <div class="mais" id="mais" data-mais-painel role="region" aria-label="Mais vídeos" hidden></div>
+
+          <!-- Vídeos horizontais: fileira própria, para não encolherem no meio dos verticais -->
+          <div class="obras-h">
+            <article class="obra obra--h" data-reveal>
+              <a class="case-poster" href="videos/beret-bistro.mp4" data-open-video="beret" data-case-preview="beret" data-video-title="Béret Bistrô" aria-label="Assistir ao vídeo Béret Bistrô">
+                <img src="videos/beret-bistro.webp" srcset="videos/beret-bistro-720.webp 720w, videos/beret-bistro.webp 1120w" sizes="(max-width: 900px) 100vw, 72vw" width="1120" height="630" alt="" loading="lazy" decoding="async" />
+                <span class="obra-tempo">1:00</span>
+                <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
+              </a>
+              <a class="obra-info" href="projetos/beret-bistro.html" aria-label="Detalhes do projeto Béret Bistrô"><b>05</b><span><strong>Béret Bistrô</strong><small>Vídeo de marca, horizontal</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </article>
             <a class="obra-convite" href="#contato" data-reveal>
                 <strong>O próximo vídeo pode ser o seu.</strong>
                 <span>Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
               </a>
           </div>
-
-          <!-- "Ver mais" de um cliente: preenchido pelo script.js a partir de MAIS_DO_CLIENTE -->
-          <div class="mais" id="mais" data-mais-painel role="region" aria-label="Mais vídeos" hidden></div>
         </div>
       </section>
 
@@ -532,7 +552,7 @@
                 <a class="svc-pedir" href="#contato" data-pedir="Vídeos virais / Reels">Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </li>
-            <li class="svc" data-reveal data-svc-preview="edu">
+            <li class="svc" data-reveal data-svc-preview="beret">
               <span class="svc-num">04</span>
               <h3 class="svc-name">Cinematic &amp; marca</h3>
               <div class="svc-body">
@@ -789,9 +809,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20270106a" defer></script>
+    <script src="script.js?v=20270107a" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20270106a" defer></script>
+    <script src="portfolio-updates.js?v=20270107a" defer></script>
   </body>
 </html>
 

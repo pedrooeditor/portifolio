@@ -8,8 +8,8 @@ Fica logo abaixo da capa. O arquivo em Full HD é `videos/PH-Motions.mp4`; no ce
 
 ## Trabalhos
 
-1. Salve o MP4, a capa JPG e a prévia curta em `videos/`. Confira os créditos.
-2. Cadastre o trabalho na lista `PROJETOS` de `script.js`. Copie um cartão em `index.html` e use o mesmo identificador.
+1. Salve em `videos/` o MP4, a capa (JPG e WebP) e a prévia curta. Faça também a versão `-leve.mp4` (540p) e inclua o identificador em `COM_LEVE`, no `script.js`. Confira os créditos.
+2. Cadastre o trabalho na lista `PROJETOS` de `script.js`. Copie um cartão em `index.html` e use o mesmo identificador. Verticais ficam em `.obras` e horizontais em `.obras-h`. Outros vídeos do mesmo cliente entram em `MAIS_DO_CLIENTE`.
 3. Inclua a página em `projetos/` com seu endereço canônico e adicione esse endereço ao `sitemap.xml`.
 
 ## Testes
