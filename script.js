@@ -61,13 +61,13 @@
     },
     {
       id: 'beret',
-      categoria: 'Vídeo de marca · Horizontal',
+      categoria: 'VSL para YouTube · Demonstração',
       titulo: 'Béret Bistrô',
       formato: 'horizontal',
       url: 'videos/beret-bistro.mp4',
       preview: 'videos/beret-bistro-preview.mp4',
       poster: 'videos/beret-bistro.webp',
-      resumo: 'Apresentação de restaurante: narração, imagens, texto e som conduzem do clima da casa ao convite para reservar.'
+      resumo: 'VSL de demonstração para um restaurante: narração, imagens, texto e som conduzem do clima da casa ao convite para reservar.'
     }
   ];
 
