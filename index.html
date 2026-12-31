@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#05070b" />
+    <meta name="theme-color" content="#050404" />
     <meta name="color-scheme" content="dark" />
     <meta name="author" content="Pedro Simões" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
@@ -18,16 +18,18 @@
     <meta property="og:url" content="https://phmotions.com.br/" />
     <meta property="og:site_name" content="PH Motions" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:image" content="https://phmotions.com.br/og-image.png" />
+    <meta property="og:image" content="https://phmotions.com.br/og-image.png?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Pedro Simões, editor de vídeo — Edição que prende atenção." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Pedro Simões — Editor de vídeo" />
     <meta name="twitter:description" content="Criativos, VSLs e vídeos para redes sociais que prendem atenção." />
-    <meta name="twitter:image" content="https://phmotions.com.br/og-image.png" />
+    <meta name="twitter:image" content="https://phmotions.com.br/og-image.png?v=2" />
     <link rel="canonical" href="https://phmotions.com.br/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Pedro Simões — Editor de Vídeo | Criativos, VSL e Conteúdo</title>
 
     <script>
@@ -35,22 +37,20 @@
         var d = document.documentElement;
         d.classList.add('js', 'ba-static');
         if ('scrollRestoration' in history && !location.hash) history.scrollRestoration = 'manual';
-        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('no-intro');
+        // Sem abertura para quem pede menos movimento ou chega direto numa seção.
+        if (location.hash || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('no-intro');
         // Rede de segurança: se algo falhar, nada fica escondido.
-        setTimeout(function () { d.classList.add('is-ready'); }, 3000);
+        setTimeout(function () { d.classList.add('is-ready', 'entrou'); }, 7000);
         setTimeout(function () { if (!window.__psBooted) d.classList.add('reveal-all'); }, 4000);
       })();
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css?v=20261104a" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20261231b" />
+    <link rel="preload" href="fonts/archivo-titulo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" type="image/webp" href="img/pedro-1125.webp" imagesrcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
+    <link rel="stylesheet" href="style.css?v=20261231c" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20261231c" />
 
     <script type="application/ld+json">
       {
@@ -61,6 +61,7 @@
             "@id": "https://phmotions.com.br/#website",
             "url": "https://phmotions.com.br/",
             "name": "PH Motions",
+            "image": "https://phmotions.com.br/marca/logo-google.png",
             "description": "Portfólio de Pedro Simões, editor de vídeo para criativos, VSLs, social media, TikTok Shop e negócios digitais.",
             "inLanguage": "pt-BR"
           },
@@ -81,6 +82,90 @@
   </head>
 
   <body>
+    <div class="abertura" data-abertura aria-hidden="true"><canvas></canvas></div>
+    <script>
+      (function () {
+        var raiz = document.documentElement, caixa = document.querySelector('[data-abertura]');
+        var entrar = function () { raiz.classList.add('entrou'); };
+        if (raiz.classList.contains('no-intro')) { caixa.remove(); entrar(); return; }
+        var tela = caixa.firstElementChild, c = tela.getContext('2d');
+        var P = new Path2D('M14 0H62L82 20V48L62 68H30V84L14 100H0V14ZM30 18V50L58 34Z');
+        var W, H, D, R, E;
+        var medir = function () {
+          W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, navigator.deviceMemory <= 3 ? 1 : 1.5);
+          tela.width = W * D; tela.height = H * D; R = Math.hypot(W, H) / 2; E = Math.min(W, H) * .0026 + .6;
+        };
+        medir(); addEventListener('resize', medir);
+        // Estilhaços: a marca dividida em triângulos irregulares
+        var pecas = [], nx = 5, ny = 6, g = [], x, y;
+        for (y = 0; y <= ny; y++) for (x = 0; x <= nx; x++) g.push([x / nx * 82 + (x % nx ? Math.random() * 9 - 4.5 : 0), y / ny * 100 + (y % ny ? Math.random() * 9 - 4.5 : 0)]);
+        for (y = 0; y < ny; y++) for (x = 0; x < nx; x++) {
+          var a = g[y * (nx + 1) + x], b = g[y * (nx + 1) + x + 1], d = g[(y + 1) * (nx + 1) + x], e = g[(y + 1) * (nx + 1) + x + 1];
+          [[a, b, d], [b, e, d]].forEach(function (t) {
+            var mx = (t[0][0] + t[1][0] + t[2][0]) / 3, my = (t[0][1] + t[1][1] + t[2][1]) / 3;
+            if (!c.isPointInPath(P, mx, my, 'evenodd')) return;
+            var an = Math.atan2(my - 42, mx - 40) + Math.random() * .7 - .35;
+            pecas.push({ t: t, x: mx, y: my, a: an, v: .5 + Math.random() * .9, z: Math.random(), g: Math.random() * 7 - 3.5, cor: ['#b3150b', '#8d0f08', '#c8170c', '#6b0b06', '#a3130a'][pecas.length % 5] });
+          });
+        }
+        var placa = function (p, dist, esc, giro, cor) {
+          c.save();
+          c.translate(W / 2 + (p.x - 41) * E * .86 + Math.cos(p.a) * dist, H / 2 + (p.y - 50) * E * .86 + Math.sin(p.a) * dist);
+          c.rotate(giro); c.scale(E * .86 * esc, E * .86 * esc); c.translate(-p.x, -p.y);
+          c.beginPath(); c.moveTo(p.t[0][0], p.t[0][1]); c.lineTo(p.t[1][0], p.t[1][1]); c.lineTo(p.t[2][0], p.t[2][1]);
+          c.fillStyle = cor; c.fill(); c.restore();
+        };
+        var limita = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        // Carregamento real: fontes e foto da capa, com teto para nunca prender o visitante
+        var pronto = false, foto = document.querySelector('.capa-foto img');
+        addEventListener('DOMContentLoaded', function () {
+          foto = document.querySelector('.capa-foto img');
+          Promise.all([document.fonts ? document.fonts.ready : 0, foto && foto.decode ? foto.decode().catch(function () {}) : 0]).then(function () { pronto = true; });
+        });
+        var t0 = performance.now(), antes = t0, cheio = 0, t1 = 0, ultima = false;
+        caixa.addEventListener('pointerdown', function () { if (!t1) { cheio = 1; pronto = true; } });
+        var marca = function (esc, corte) {
+          c.save(); c.translate(W / 2, H / 2); c.scale(E * esc, E * esc); c.translate(-41, -50);
+          c.fillStyle = '#2b0a07'; c.fill(P, 'evenodd');
+          c.beginPath(); c.rect(0, 100 - 100 * corte, 82, 100 * corte); c.clip();
+          c.fillStyle = '#c8170c'; c.fill(P, 'evenodd'); c.restore();
+        };
+        var quadro = function (t) {
+          var dt = Math.min(60, t - antes); antes = t;
+          c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
+          if (!t1) {
+            var alvo = pronto || t - t0 > 2200 ? 1 : Math.min(.82, (t - t0) / 900);
+            cheio = Math.min(alvo, cheio + dt / 700);
+            marca(1, 1 - Math.pow(1 - cheio, 2));
+            if (cheio >= 1) t1 = t + 60;
+            return requestAnimationFrame(quadro);
+          }
+          var s = t - t1;
+          if (s < 170) { marca(1 - .14 * Math.sin(limita(s / 170) * 1.57), 1); return requestAnimationFrame(quadro); }
+          s -= 170;
+          var desce = limita((s - 560) / 760);
+          if (!desce) {
+            var k = limita(s / 560), voa = Math.pow(k, 1.5) * R * .95, cresce = 1 + Math.pow(k, 2.6) * R / E / 9;
+            // As placas da própria marca avançam até cobrir a tela
+            pecas.forEach(function (p) { placa(p, voa * p.v, cresce, p.g * .28 * k, s < 40 ? '#c8170c' : p.cor); });
+            c.globalAlpha = limita((s - 380) / 170); c.fillStyle = '#b3150b'; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+          } else {
+            // A cor desce como uma lâmina e revela a página de cima para baixo
+            if (!ultima) { ultima = true; caixa.classList.add('abrindo'); entrar(); dispatchEvent(new Event('ph:aberta')); }
+            var q = desce < .5 ? 4 * desce * desce * desce : 1 - Math.pow(-2 * desce + 2, 3) / 2, inc = Math.min(180, W * .13);
+            [['#5c0805', 0], ['#b3150b', .16]].forEach(function (f) {
+              var topo = -inc + (H + inc * 2) * limita(q * (1.16) - .16 + f[1]);
+              c.fillStyle = f[0]; c.beginPath(); c.moveTo(0, topo + inc); c.lineTo(W, topo); c.lineTo(W, H + 2); c.lineTo(0, H + 2); c.fill();
+            });
+          }
+          if (desce < 1) return requestAnimationFrame(quadro);
+          fim();
+        };
+        var fim = function () { removeEventListener('resize', medir); caixa.remove(); entrar(); dispatchEvent(new Event('ph:aberta')); };
+        setTimeout(function () { if (caixa.isConnected) fim(); }, 6500);
+        requestAnimationFrame(quadro);
+      })();
+    </script>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.9-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2Z"/></symbol>
       <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" x="6.5" y="5" width="3.5" height="14" rx="1"/><rect fill="currentColor" x="14" y="5" width="3.5" height="14" rx="1"/></symbol>
@@ -101,8 +186,8 @@
 
     <header class="hdr" data-header>
       <a class="logo" href="#top" aria-label="Pedro Simões — voltar ao início">
-        <span class="logo-name">Pedro Simões</span>
-        <span class="logo-tag">PH Motions</span>
+        <svg class="logo-p" viewBox="0 0 82 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M14 0H62L82 20V48L62 68H30V84L14 100H0V14ZM30 18V50L58 34Z"/></svg>
+        <span class="logo-t"><span class="logo-name">Pedro Simões</span><span class="logo-tag">PH Motions</span></span>
       </a>
 
       <nav class="nav" aria-label="Navegação principal">
@@ -139,32 +224,23 @@
     </div>
 
     <main id="conteudo">
-      <!-- Abertura -->
-      <section class="showcase" id="top" aria-labelledby="hero-title">
-        <div class="wrap showcase-layout">
-          <div class="showcase-copy">
-            <p class="eyebrow"><i class="dot"></i> Editor de vídeo · Agenda aberta</p>
-            <h1 class="showcase-title" id="hero-title">Edição de vídeo para <em>marcas e criadores.</em></h1>
-            <p class="showcase-lead">Sou Pedro Simões. Edito criativos, VSLs e vídeos para redes sociais, com foco em ritmo, clareza e retenção.</p>
-            <div class="showcase-actions">
-              <a class="btn btn-light" href="#trabalhos"><span>Ver trabalhos</span><span class="btn-icon"><svg class="i"><use href="#i-down"/></svg></span></a>
-              <a class="btn btn-ghost" data-wa href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer">Falar no WhatsApp <svg class="i"><use href="#i-arrow"/></svg></a>
-            </div>
+      <!-- Capa -->
+      <section class="capa" id="top" aria-labelledby="hero-title">
+        <div class="capa-foto"><img src="img/pedro-1125.webp" srcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" sizes="(max-width: 900px) 100vw, 58vw" width="1125" height="2000" alt="Pedro Simões editando no computador, com a mão no queixo" fetchpriority="high"></div>
+        <div class="wrap capa-in">
+          <h1 id="hero-title">Edição de vídeo para marcas e criadores.</h1>
+          <p class="capa-lead">Sou Pedro Simões. Edito criativos, VSLs e vídeos para redes sociais, com foco em ritmo, clareza e retenção.</p>
+          <div class="capa-acoes">
+            <a class="btn btn-light" href="#trabalhos"><span>Ver trabalhos</span><span class="btn-icon"><svg class="i"><use href="#i-down"/></svg></span></a>
+            <a class="btn btn-ghost" data-wa href="https://wa.me/5511933596263" target="_blank" rel="noopener noreferrer">Falar no WhatsApp <svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
-          <figure class="showcase-feature">
-            <a class="showcase-poster" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Assistir ao showreel PH Motions, 2 minutos">
-              <img src="videos/PH-Motions.jpg" alt="" width="1280" height="720" fetchpriority="high">
-              <span class="film-name"><small>PH MOTIONS</small>Showreel</span>
-              <span class="film-play"><svg class="i"><use href="#i-play"/></svg>Assistir</span>
-              <span class="film-duration">02:00</span>
-            </a>
-            <figcaption class="film-rail" aria-label="Ir para um trecho do showreel">
-              <a href="videos/PH-Motions.mp4#t=0" data-chapter="0"><span>00:00</span>Atenção</a>
+        </div>
+        <div class="wrap capa-reel">
+          <a class="capa-assistir" href="videos/PH-Motions.mp4" data-chapter="0"><i><svg class="i"><use href="#i-play"/></svg></i><span>Assistir ao showreel<small>2 minutos</small></span></a>
+          <nav class="film-rail" aria-label="Ir para um trecho do showreel"><a href="videos/PH-Motions.mp4#t=0" data-chapter="0"><span>00:00</span>Atenção</a>
               <a href="videos/PH-Motions.mp4#t=38.6" data-chapter="38.6"><span>00:39</span>Edição</a>
               <a href="videos/PH-Motions.mp4#t=53.5" data-chapter="53.5"><span>00:54</span>Ritmo e som</a>
-              <a href="videos/PH-Motions.mp4#t=88.95" data-chapter="88.95"><span>01:29</span>Meu trabalho</a>
-            </figcaption>
-          </figure>
+              <a href="videos/PH-Motions.mp4#t=88.95" data-chapter="88.95"><span>01:29</span>Meu trabalho</a></nav>
         </div>
       </section>
 
@@ -692,9 +768,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20261231b" defer></script>
+    <script src="script.js?v=20261231c" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20261231b" defer></script>
+    <script src="portfolio-updates.js?v=20261231c" defer></script>
   </body>
 </html>
 

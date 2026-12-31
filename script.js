@@ -250,7 +250,6 @@
     else { if (!menuOpen && !playerOpen) lenis?.start(); suspendPreviews(document.hidden || playerOpen); }
   });
 
-  const intro = $('[data-intro]');
   let ready = false;
   const onReady = () => {
     if (ready) return;
@@ -260,15 +259,11 @@
     refreshLayout(80);
   };
 
-  const introActive = Boolean(intro) && !root.classList.contains('no-intro') && getComputedStyle(intro).display !== 'none';
-  if (introActive) {
-    try { sessionStorage.setItem('ps_intro_seen', '1'); } catch (_) {}
+  // A abertura (script no início do index.html) avisa quando a página começa a aparecer.
+  if ($('[data-abertura]') && !root.classList.contains('entrou')) {
     if (lenis) lenis.stop();
-    setTimeout(onReady, 1150);
-    intro.addEventListener('animationend', e => { if (e.animationName === 'intro-done') intro.remove(); });
-    intro.addEventListener('click', () => { intro.remove(); onReady(); });
+    window.addEventListener('ph:aberta', onReady, { once: true });
   } else {
-    if (intro) intro.remove();
     requestAnimationFrame(() => requestAnimationFrame(onReady));
   }
 
@@ -1066,7 +1061,7 @@
   }
 
   /* ==========================================================================
-     Brilho azul sob o cursor em botões e caixas clicáveis (só mouse)
+     Brilho vermelho sob o cursor em botões e caixas clicáveis (só mouse)
      ========================================================================== */
 
   if (finePointer && !reduceMotion) {
