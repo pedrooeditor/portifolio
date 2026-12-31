@@ -49,8 +49,8 @@
     <link rel="preload" href="fonts/archivo-titulo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" type="image/webp" href="img/pedro-1125.webp" imagesrcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20261231c" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20261231c" />
+    <link rel="stylesheet" href="style.css?v=20270101a" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20270101a" />
 
     <script type="application/ld+json">
       {
@@ -254,69 +254,56 @@
       <!-- ============ TRABALHOS ============ -->
       <section class="work" id="trabalhos" aria-labelledby="work-title">
         <div class="wrap">
-          <div class="sec-head">
-            <p class="label" data-reveal><b>(01)</b> Portfólio</p>
-            <h2 class="h2" id="work-title" data-reveal-lines>
-              <span class="ln"><span>Trabalhos</span></span>
-              <span class="ln"><span><em>selecionados</em></span></span>
-            </h2>
-            <p class="lead sec-lead" data-reveal>
-              Bastidores, storytelling e cortes para grandes nomes.
-              <span class="only-fine">Passe o mouse para ver em movimento e clique para assistir com som.</span>
-              <span class="only-touch">Toque em qualquer vídeo para assistir com som.</span>
-            </p>
+          <div class="obras-topo">
+            <h2 class="h2" id="work-title" data-reveal-lines><span class="ln"><span>Trabalhos <em>selecionados</em></span></span></h2>
+            <i aria-hidden="true"></i>
+            <p data-reveal><span class="only-fine">Passe o mouse para ver a prévia e clique para assistir com som.</span><span class="only-touch">Arraste para o lado e toque para assistir com som.</span></p>
           </div>
 
-          <div class="case-grid" data-work-grid>
-            <article class="case-card">
+          <div class="obras" data-work-grid>
+            <article class="obra" data-reveal>
               <a class="case-poster" href="videos/bastidores.mp4" data-open-video="bastidores" data-case-preview="bastidores" data-video-title="Bastidores com Renato Cariani" aria-label="Assistir ao vídeo Bastidores com Renato Cariani">
                 <img src="videos/bastidores.jpg" alt="" loading="lazy" decoding="async" />
+                <span class="obra-tempo">1:14</span>
                 <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </a>
-              <div class="case-body">
-                <p class="case-label">01 · Bastidores · Vertical</p>
-                <h3>Bastidores com Renato Cariani</h3>
-                <p>Uma história construída com cortes, ritmo e trilha a partir de registros de bastidores.</p>
-                <details class="case-details"><summary>Detalhes da edição</summary>
-                  <dl><div><dt>Objetivo</dt><dd>Organizar os registros de bastidores em uma narrativa curta.</dd></div><div><dt>Edição</dt><dd>Seleção de cenas, ritmo, cortes e trilha.</dd></div><div><dt>Entrega</dt><dd>Vídeo vertical.</dd></div></dl>
-                </details>
-                <a class="case-link case-page-link" href="projetos/bastidores.html">Página do projeto <span aria-hidden="true">→</span></a>
-                <a class="case-link" href="videos/bastidores.mp4" data-open-video="bastidores" data-video-title="Bastidores com Renato Cariani">Assistir ao vídeo <span aria-hidden="true">↗</span></a>
-              </div>
+              <a class="obra-info" href="projetos/bastidores.html" aria-label="Detalhes do projeto Bastidores com Renato Cariani"><b>01</b><span><strong>Bastidores com Renato Cariani</strong><small>Bastidores, vertical</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </article>
-            <article class="case-card">
+            <article class="obra" data-reveal>
               <a class="case-poster" href="videos/edu-grimaldi.mp4" data-open-video="edu" data-case-preview="edu" data-video-title="A luta por trás da luta" aria-label="Assistir ao vídeo A luta por trás da luta">
                 <img src="videos/edu-grimaldi.jpg" alt="" loading="lazy" decoding="async" />
+                <span class="obra-tempo">1:11</span>
                 <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </a>
-              <div class="case-body">
-                <p class="case-label">02 · Edu Grimaldi · Vertical</p>
-                <h3>A luta por trás da luta</h3>
-                <p>Storytelling com legendas e imagens de apoio, do tatame aos negócios.</p>
-                <details class="case-details"><summary>Detalhes da edição</summary>
-                  <dl><div><dt>Objetivo</dt><dd>Contar a trajetória em formato curto.</dd></div><div><dt>Edição</dt><dd>Ritmo narrativo, legendas e imagens de apoio.</dd></div><div><dt>Entrega</dt><dd>Vídeo vertical.</dd></div></dl>
-                </details>
-                <a class="case-link case-page-link" href="projetos/edu-grimaldi.html">Página do projeto <span aria-hidden="true">→</span></a>
-                <a class="case-link" href="videos/edu-grimaldi.mp4" data-open-video="edu" data-video-title="A luta por trás da luta">Assistir ao vídeo <span aria-hidden="true">↗</span></a>
-              </div>
+              <a class="obra-info" href="projetos/edu-grimaldi.html" aria-label="Detalhes do projeto A luta por trás da luta"><b>02</b><span><strong>A luta por trás da luta</strong><small>Edu Grimaldi, vertical</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <button class="obra-mais" type="button" data-mais="edu" aria-expanded="false" aria-controls="mais" hidden></button>
             </article>
-            <article class="case-card">
+            <article class="obra" data-reveal>
               <a class="case-poster" href="videos/clovis-editado.mp4" data-open-video="clovis" data-case-preview="clovis" data-video-title="Clóvis de Barros Filho" aria-label="Assistir ao vídeo Clóvis de Barros Filho">
                 <img src="videos/clovis-editado.jpg" alt="" loading="lazy" decoding="async" />
+                <span class="obra-tempo">1:14</span>
                 <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </a>
-              <div class="case-body">
-                <p class="case-label">03 · Market Makers · Vertical</p>
-                <h3>Clóvis de Barros Filho</h3>
-                <p>Um trecho de podcast adaptado para o feed com reenquadramento e legendas.</p>
-                <details class="case-details"><summary>Detalhes da edição</summary>
-                  <dl><div><dt>Objetivo</dt><dd>Adaptar uma conversa horizontal para o feed.</dd></div><div><dt>Edição</dt><dd>Reenquadramento, cortes, cor e legendas.</dd></div><div><dt>Entrega</dt><dd>Corte vertical pronto para publicação.</dd></div></dl>
-                </details>
-                <a class="case-link case-page-link" href="projetos/clovis.html">Página do projeto <span aria-hidden="true">→</span></a>
-                <a class="case-link" href="videos/clovis-editado.mp4" data-open-video="clovis" data-video-title="Clóvis de Barros Filho">Assistir ao vídeo <span aria-hidden="true">↗</span></a>
-              </div>
+              <a class="obra-info" href="projetos/clovis.html" aria-label="Detalhes do projeto Clóvis de Barros Filho"><b>03</b><span><strong>Clóvis de Barros Filho</strong><small>Corte de podcast, vertical</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </article>
+            <div class="obras-lado">
+              <article class="obra obra--h" data-reveal>
+                <a class="case-poster" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Assistir ao showreel da PH Motions">
+                  <img src="videos/PH-Motions.jpg" alt="" loading="lazy" decoding="async" />
+                  <span class="obra-tempo">2:00</span>
+                  <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
+                </a>
+                <a class="obra-info" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Abrir o showreel da PH Motions"><b>04</b><span><strong>Showreel PH Motions</strong><small>Motion design, horizontal</small></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </article>
+              <a class="obra-convite" href="#contato" data-reveal>
+                <strong>O próximo vídeo pode ser o seu.</strong>
+                <span>Pedir orçamento <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </a>
+            </div>
           </div>
+
+          <!-- "Ver mais" de um cliente: preenchido pelo script.js a partir de MAIS_DO_CLIENTE -->
+          <div class="mais" id="mais" data-mais-painel role="region" aria-label="Mais vídeos" hidden></div>
         </div>
       </section>
 
@@ -337,8 +324,6 @@
               À direita, o corte que eu entreguei — vertical, com ritmo, legenda e enquadramento feitos para o feed.
             </p>
           </div>
-
-          <div class="ba-mode"><button class="btn btn-ghost" type="button" data-ba-toggle aria-expanded="false" aria-controls="ba-guide" hidden><span>Ver edição passo a passo</span></button></div>
           <!-- Comparação rápida -->
           <div class="ba-quick" role="group" aria-label="Comparar versões"><button type="button" data-quick-choice="before" aria-pressed="true">Antes</button><button type="button" data-quick-choice="after" aria-pressed="false">Depois</button></div>
           <div class="ba-grid" data-ba-quick>
@@ -377,7 +362,6 @@
               <li class="ba-step"><span class="ba-step-n">05</span><div><strong>Legenda</strong><p>A fala aparece na tela para quem assiste sem som.</p></div></li>
               <li class="ba-step"><span class="ba-step-n">06</span><div><strong>Trilha</strong><p>A música entra por baixo da voz e fecha o corte.</p></div></li>
             </ol>
-            <button class="ba-exit" type="button" data-ba-exit>Voltar à comparação rápida</button>
             </div>
             <div class="ba-stage" data-ba-stage>
               <video class="ba-source" data-preview="ba-processo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
@@ -403,37 +387,29 @@
       <!-- ============ SOBRE ============ -->
       <section class="about sheet" id="sobre" aria-labelledby="about-title">
         <div class="wrap">
-          <div class="about-grid">
-            <div class="about-media" data-reveal>
-              <button class="portrait" type="button" data-open-video="presentation" data-video-title="Vídeo de apresentação" data-cursor="play" aria-label="Assistir vídeo de apresentação do Pedro, 2 minutos e 16 segundos">
-                <span class="cover-orb" aria-hidden="true"></span>
-                <span class="cover-top" aria-hidden="true"><span><i class="dot"></i> Vídeo de apresentação</span><b>2:16</b></span>
-                <span class="cover-title" aria-hidden="true">Eu não edito pensando só em deixar um vídeo <em>bonito.</em></span>
-                <span class="cover-sub" aria-hidden="true">Eu edito pensando em atenção, ritmo, percepção e retenção.</span>
-                <span class="cover-bar" aria-hidden="true">
-                  <span class="portrait-play"><svg class="i"><use href="#i-play"/></svg></span>
-                  <span class="cover-bar-text"><strong>Me conheça em poucos minutos</strong><small>Pedro Simões · PH Motions</small></span>
-                </span>
-              </button>
-            </div>
-
-            <div class="about-copy">
-              <p class="label" data-reveal><b>(02)</b> Sobre</p>
+          <div class="retrato" data-retrato>
+            <p class="retrato-palavra" aria-hidden="true"><span>Editor</span></p>
+            <img class="retrato-foto" src="img/pedro-recorte-795.webp" srcset="img/pedro-recorte-560.webp 560w, img/pedro-recorte-795.webp 795w" sizes="(max-width: 900px) 92vw, 50vw" width="795" height="1240" alt="Pedro Simões de perfil, com a mão no queixo" loading="lazy" decoding="async" />
+            <div class="retrato-texto">
               <h2 class="h2" id="about-title" data-reveal-lines>
                 <span class="ln"><span>Prazer, eu</span></span>
                 <span class="ln"><span>sou o <em>Pedro.</em></span></span>
               </h2>
+              <p class="about-lead" data-reveal>Editor de vídeo focado no tipo de conteúdo que precisa dar resultado.</p>
+            </div>
+            <button class="retrato-video" type="button" data-open-video="presentation" data-video-title="Vídeo de apresentação" aria-label="Assistir vídeo de apresentação do Pedro, 2 minutos e 16 segundos" data-reveal>
+              <span class="case-poster"><img src="videos/apresentacao.jpg" alt="" loading="lazy" decoding="async" /><span class="obra-tempo">2:16</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
+              <span class="retrato-legenda">Me conheça em 2 minutos</span>
+            </button>
+          </div>
+
+          <div class="about-base">
               <div class="about-text" data-reveal>
-                <p class="about-lead">Editor de vídeo focado no tipo de conteúdo que precisa dar resultado.</p>
-                <p>
-                  Trabalho com criativos para anúncios, VSLs, vídeos para redes sociais, e-commerce e TikTok Shop —
-                  para infoprodutores, criadores, marcas e negócios digitais.
-                </p>
-                <p>
-                  Meu trabalho começa antes do primeiro corte: entender o objetivo, o público e onde o vídeo vai rodar.
+                <p>Trabalho com criativos para anúncios, VSLs, vídeos para redes sociais, e-commerce e TikTok Shop —
+                  para infoprodutores, criadores, marcas e negócios digitais.</p>
+                <p>Meu trabalho começa antes do primeiro corte: entender o objetivo, o público e onde o vídeo vai rodar.
                   Depois, ritmo, storytelling, motion e sound design transformam material bruto numa mensagem clara —
-                  que prende e faz agir.
-                </p>
+                  que prende e faz agir.</p>
               </div>
 
               <dl class="facts" data-reveal>
@@ -442,7 +418,6 @@
                 <div><dt>Entrega</dt><dd>Vertical, horizontal ou quadrado — pronto para Meta, TikTok, Reels e YouTube</dd></div>
                 <div><dt>Status</dt><dd><i class="dot dot--dark"></i> Agenda aberta para novos projetos</dd></div>
               </dl>
-            </div>
           </div>
 
           <div class="principles">
@@ -768,9 +743,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20261231c" defer></script>
+    <script src="script.js?v=20270101a" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20261231c" defer></script>
+    <script src="portfolio-updates.js?v=20270101a" defer></script>
   </body>
 </html>
 

@@ -84,29 +84,90 @@
   });
 })();
 
+/* Barra de vidro: a lente segue o mouse, marca a seção atual e pode ser arrastada */
 (() => {
   'use strict';
   const nav = document.querySelector('.nav');
   if(!nav) return;
   const items = Array.from(nav.querySelectorAll('a'));
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let drag = null, dragged = false;
   const move = link => {
     nav.classList.toggle('has-position',!!link);
     if(!link) return;
     nav.style.setProperty('--pos',link.offsetLeft+'px');
     nav.style.setProperty('--width',link.offsetWidth+'px');
   };
-  const sync = () => move(nav.querySelector('a:focus-visible') || nav.querySelector('a:hover') || nav.querySelector('a.is-active'));
+  const sync = () => { if(!drag) move(nav.querySelector('a:focus-visible') || (fine && nav.querySelector('a:hover')) || nav.querySelector('a.is-active')); };
   items.forEach(link=>{
-    link.addEventListener('pointerenter',()=>move(link));
-    link.addEventListener('focus',()=>move(link));
+    link.draggable = false;
+    link.addEventListener('pointerenter',()=>{ if(fine && !drag) move(link); });
+    link.addEventListener('focus',()=>{ if(!drag && link.matches(':focus-visible')) move(link); });
     link.addEventListener('blur',()=>requestAnimationFrame(sync));
   });
   nav.addEventListener('pointerleave',sync);
+
+  const nearest = x => items.reduce((a,b)=>Math.abs(a.offsetLeft+a.offsetWidth/2-x) <= Math.abs(b.offsetLeft+b.offsetWidth/2-x) ? a : b);
+  nav.addEventListener('pointerdown',e=>{
+    if(e.button) return;
+    dragged = false;
+    drag = {id:e.pointerId,x:e.clientX,link:null,on:false};
+  });
+  nav.addEventListener('pointermove',e=>{
+    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag.on) {
+      if(Math.abs(e.clientX-drag.x) < 6) return;
+      drag.on = true;
+      nav.setPointerCapture(e.pointerId);
+      nav.classList.add('arrastando');
+    }
+    const x = e.clientX-nav.getBoundingClientRect().left;
+    drag.link = nearest(x);
+    const w = drag.link.offsetWidth+10;
+    nav.classList.add('has-position');
+    nav.style.setProperty('--width',w+'px');
+    nav.style.setProperty('--pos',Math.max(2,Math.min(nav.clientWidth-w-2,x-w/2))+'px');
+    items.forEach(link=>link.classList.toggle('sob-lente',link===drag.link));
+  });
+  const release = e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const {on,link} = drag;
+    drag = null;
+    nav.classList.remove('arrastando');
+    items.forEach(item=>item.classList.remove('sob-lente'));
+    if(!on) return;
+    if(e.type === 'pointerup' && link) { move(link); link.click(); dragged = true; setTimeout(()=>{ dragged = false; },0); }
+    else sync();
+  };
+  ['pointerup','pointercancel'].forEach(type=>nav.addEventListener(type,release));
+  // O clique que o navegador gera ao soltar o arraste não deve contar de novo.
+  nav.addEventListener('click',e=>{ if(dragged) { e.preventDefault(); e.stopPropagation(); } },true);
+
   const observer = new MutationObserver(sync);
-  items.forEach(link=>observer.observe(link,{attributes:true,attributeFilter:['class']}));
-  window.addEventListener('resize',sync);
-  document.fonts?.ready.then(sync);
-  sync();
+  items.forEach(link=>observer.observe(link,{attributes:true,attributeFilter:['aria-current']}));
+
+  // Refração nas bordas do vidro. Só o Chromium aplica filtro SVG no fundo; os outros ficam com o desfoque.
+  const refract = () => {
+    if(!navigator.userAgentData?.brands?.some(b=>b.brand === 'Chromium')) return;
+    const w = nav.offsetWidth, h = nav.offsetHeight;
+    if(!w || nav.dataset.vidro === w+'x'+h) return;
+    nav.dataset.vidro = w+'x'+h;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), img = g.createImageData(w,h), r = h/2, borda = h*.42;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const cx = Math.max(r,Math.min(w-r,x+.5)), dx = x+.5-cx, dy = y+.5-r, d = Math.hypot(dx,dy) || 1;
+      const k = Math.pow(Math.max(0,Math.min(1,(d-(r-borda))/borda)),2.2), i = (y*w+x)*4;
+      img.data[i] = 128-dx/d*k*127; img.data[i+1] = 128-dy/d*k*127; img.data[i+2] = 128; img.data[i+3] = 255;
+    }
+    g.putImageData(img,0,0);
+    document.getElementById('vidro-svg')?.remove();
+    document.body.insertAdjacentHTML('beforeend',`<svg id="vidro-svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="vidro" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="b" in2="m" scale="${Math.round(h*.9)}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+    nav.classList.add('refrata');
+  };
+  const layout = () => { sync(); refract(); };
+  new ResizeObserver(layout).observe(nav);
+  document.fonts?.ready.then(layout);
+  layout();
 })();
 
 (() => {
