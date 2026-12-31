@@ -18,7 +18,7 @@
     formato: 'horizontal',
     url: 'videos/apresentacao.mp4',
     preview: 'videos/apresentacao-preview.mp4',
-    poster: 'videos/apresentacao.jpg',
+    poster: 'videos/apresentacao.webp',
     resumo: 'Quem eu sou, como eu penso cada corte e o que posso fazer pelo seu vídeo.'
   };
 
@@ -37,7 +37,7 @@
       formato: 'vertical',
       url: 'videos/bastidores.mp4',
       preview: 'videos/bastidores-preview.mp4',
-      poster: 'videos/bastidores.jpg',
+      poster: 'videos/bastidores.webp',
       resumo: 'Bastidores gravados no dia a dia e transformados em história: ritmo, trilha e cortes que fazem o público se sentir lá dentro.'
     },
     {
@@ -47,7 +47,7 @@
       formato: 'vertical',
       url: 'videos/edu-grimaldi.mp4',
       preview: 'videos/edu-grimaldi-preview.mp4',
-      poster: 'videos/edu-grimaldi.jpg',
+      poster: 'videos/edu-grimaldi.webp',
       resumo: 'Storytelling para um grande nome: do tatame aos negócios, com legendas dinâmicas, B-roll e tensão do começo ao fim.'
     },
     {
@@ -57,7 +57,7 @@
       formato: 'vertical',
       url: 'videos/clovis-editado.mp4',
       preview: 'videos/clovis-editado-preview.mp4',
-      poster: 'videos/clovis-editado.jpg',
+      poster: 'videos/clovis-editado.webp',
       resumo: 'Um trecho de podcast horizontal virou um corte vertical pronto para o feed: enquadramento, legenda e ritmo pensados para reter.'
     }
   ];
@@ -78,7 +78,7 @@
       formato: 'horizontal',
       url: 'videos/clovis-bruto.mp4',
       preview: 'videos/clovis-bruto-preview.mp4',
-      poster: 'videos/clovis-bruto.jpg',
+      poster: 'videos/clovis-bruto.webp',
       resumo: 'Assim o material chegou. Compare com o corte final logo ao lado.'
     },
     // Fundo do início: começo do vídeo de apresentação, sem som (no celular em pé, recorte vertical mais leve).
@@ -91,7 +91,7 @@
       poster: 'videos/apresentacao-fundo.jpg'
     },
     // Seção "antes e depois": bruto cortado, edição e faixa sem legenda num único vídeo (ver BA_LAYOUT).
-    { id: 'ba-processo', categoria: '', titulo: '', formato: 'horizontal', preview: 'videos/ba-processo.mp4', poster: 'videos/ba-processo.jpg' }
+    { id: 'ba-processo', categoria: '', titulo: '', formato: 'horizontal', preview: 'videos/ba-processo.mp4', leve: 'videos/ba-processo-leve.mp4', poster: 'videos/ba-processo.webp' }
   ];
 
   /* ==========================================================================
@@ -108,6 +108,19 @@
   const canAutoplay = !reduceMotion && !saveData;
   const hasGSAP = Boolean(window.gsap && window.ScrollTrigger);
   const animate = hasGSAP && !reduceMotion;
+
+  // Aparelho fraco (pouca memória) ou internet lenta: versões mais leves desde o começo.
+  const rede = navigator.connection || {};
+  const fraco = navigator.deviceMemory ? navigator.deviceMemory <= 4 : navigator.hardwareConcurrency <= 2;
+  const redeLenta = /2g|3g/.test(rede.effectiveType || '') || (rede.downlink > 0 && rede.downlink < 2);
+  let leve = false;
+  const ligaLeve = () => {
+    if (leve) return;
+    leve = true;
+    document.documentElement.classList.add('leve');
+    window.dispatchEvent(new Event('ph:leve'));
+  };
+  if (fraco) ligaLeve();
 
   const pad = n => String(Math.max(0, Math.floor(n))).padStart(2, '0');
   const clamp01 = n => Math.min(1, Math.max(0, n));
@@ -138,6 +151,34 @@
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => ScrollTrigger.refresh(), delay);
   };
+
+  // Se a rolagem engasgar de verdade, o modo leve liga sozinho.
+  if (!leve) {
+    let ultimo = 0;
+    let soma = 0;
+    let n = 0;
+    let rodadas = 0;
+    let ate = 0;
+    let rodando = false;
+    const mede = agora => {
+      const d = agora - ultimo;
+      ultimo = agora;
+      if (d < 250) { soma += d; n++; }
+      if (n >= 50) {
+        if (soma / n > 25) ligaLeve();
+        soma = 0; n = 0; rodadas++;
+      }
+      if (leve || rodadas > 8) { window.removeEventListener('scroll', acorda); rodando = false; return; }
+      if (agora < ate) requestAnimationFrame(mede); else rodando = false;
+    };
+    const acorda = () => {
+      ate = performance.now() + 200;
+      if (rodando) return;
+      rodando = true;
+      requestAnimationFrame(agora => { ultimo = agora; requestAnimationFrame(mede); });
+    };
+    window.addEventListener('scroll', acorda, { passive: true });
+  }
 
   $$('[data-wa]').forEach(a => { a.href = waLink(MSG_PADRAO); });
   $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
@@ -217,7 +258,8 @@
     if (v.hasAttribute('data-poster-only') && data.poster) return;
     // Prévias mudas usam um trecho curto e leve; o vídeo inteiro só abre no player.
     v.preload = 'metadata';
-    v.src = `${data.preview || data.url}#t=${v.hasAttribute('data-poster-only') ? 3 : 0.1}`;
+    const arquivo = (leve || redeLenta) && data.leve ? data.leve : data.preview || data.url;
+    v.src = `${arquivo}#t=${v.hasAttribute('data-poster-only') ? 3 : 0.1}`;
   };
 
   const shouldAutoplay = v => canAutoplay && !v.hasAttribute('data-poster-only');
@@ -632,6 +674,9 @@
     let gVoz = null;
     let gMix = null;
     let atual = 0;
+    let ultimoQuadro = '';
+    let ultimasFases = '';
+    let ultimoP = '';
 
     const fit = (ar, reserva) => {
       const maxW = SW;
@@ -646,10 +691,34 @@
       else g.rect(x, y, w, h);
     };
 
+    // Modo leve: guarda uma cópia do quadro. Converter o vídeo é a parte cara,
+    // então durante a rolagem a cópia se renova poucas vezes por segundo.
+    let copia = null;
+    let copiaEm = 0;
+    let rolouEm = 0;
+    const intervalo = () => (performance.now() - rolouEm < 160 ? 180 : 60);
+    const quadroAtual = pronto => {
+      if (!leve || !pronto) return video;
+      if (!copia || copia.width !== video.videoWidth) {
+        copia = document.createElement('canvas');
+        copia.width = video.videoWidth;
+        copia.height = video.videoHeight;
+        copiaEm = 0;
+      }
+      if (performance.now() - copiaEm > intervalo()) {
+        copia.getContext('2d', { alpha: false }).drawImage(video, 0, 0);
+        copiaEm = performance.now();
+      }
+      return copia;
+    };
+    window.addEventListener('scroll', () => { rolouEm = performance.now(); }, { passive: true });
+
     const draw = () => {
       if (!SW || !SH) return;
       const [vVertical, vQuadro, vCor, vLegenda, vTrilha] = fases;
       const pronto = video.readyState >= 2;
+      const kv = (video.videoWidth || L.raw.w) / L.raw.w;            // a versão leve do vídeo é menor
+      const fonte = quadroAtual(pronto);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, SW, SH);
 
@@ -692,20 +761,23 @@
       rounded(wx, wy, ww, wh, rJanela);
       g.clip();
       if (pronto) {
-        g.drawImage(video, sx, sy, sw, sh, wx, wy, ww, wh);
+        // Com a cor aplicada por inteiro, o bruto fica todo coberto: não precisa ser desenhado.
+        if (vCor < 1) g.drawImage(fonte, sx * kv, sy * kv, sw * kv, sh * kv, wx, wy, ww, wh);
       } else if (poster.complete && poster.naturalWidth) {
         const k = poster.naturalWidth / L.raw.w;
         g.drawImage(poster, sx * k, sy * k, sw * k, sh * k, wx, wy, ww, wh);
       }
       if (pronto && vCor > 0) {
-        eg.globalAlpha = 1;
-        eg.drawImage(video, L.edit.x, L.edit.y, L.edit.w, L.edit.h, 0, 0, L.edit.w, L.edit.h);
-        if (vLegenda < 1) {
-          eg.globalAlpha = 1 - vLegenda;
-          eg.drawImage(video, L.clean.x, L.clean.y, L.clean.w, L.clean.h, L.clean.ox, L.clean.oy, L.clean.w, L.clean.h);
-        }
         g.globalAlpha = vCor;
-        g.drawImage(edit, wx, wy, ww, wh);
+        if (vLegenda < 1) {
+          eg.globalAlpha = 1;
+          eg.drawImage(fonte, L.edit.x * kv, L.edit.y * kv, L.edit.w * kv, L.edit.h * kv, 0, 0, L.edit.w, L.edit.h);
+          eg.globalAlpha = 1 - vLegenda;
+          eg.drawImage(fonte, L.clean.x * kv, L.clean.y * kv, L.clean.w * kv, L.clean.h * kv, L.clean.ox, L.clean.oy, L.clean.w, L.clean.h);
+          g.drawImage(edit, wx, wy, ww, wh);
+        } else {
+          g.drawImage(fonte, L.edit.x * kv, L.edit.y * kv, L.edit.w * kv, L.edit.h * kv, wx, wy, ww, wh);
+        }
         g.globalAlpha = 1;
       }
       g.restore();
@@ -731,6 +803,9 @@
       }
 
       // Peças de interface que acompanham o quadro.
+      const quadro = `${fw.toFixed(1)}|${fh.toFixed(1)}|${vVertical}|${u < 0.04 ? u.toFixed(3) : 1}`;
+      if (quadro === ultimoQuadro) return;
+      ultimoQuadro = quadro;
       frameEl.style.width = `${fw}px`;
       frameEl.style.height = `${fh}px`;
       frameEl.style.transform = `translate(${fx}px, ${fy}px)`;
@@ -741,7 +816,8 @@
 
     const ativaEtapa = () => {
       const n = fases.reduce((s, v) => s + (v >= 0.5 ? 1 : 0), 0);
-      stepsEl.style.setProperty('--p', clamp(u / (inicio(TRANSICOES - 1) + 0.12), 0, 1).toFixed(3));
+      const p = clamp(u / (inicio(TRANSICOES - 1) + 0.12), 0, 1).toFixed(2);
+      if (p !== ultimoP) { ultimoP = p; stepsEl.style.setProperty('--p', p); }
       if (gVoz) {
         const now = ac.currentTime;
         gVoz.gain.setTargetAtTime(1 - fases[4], now, 0.08);
@@ -761,13 +837,19 @@
     const paint = () => {
       raf = 0;
       for (let i = 0; i < TRANSICOES; i++) fases[i] = smooth(clamp((u - inicio(i)) / 0.12, 0, 1));
-      draw();
+      // Só redesenha quando há quadro novo do vídeo ou quando a etapa mudou.
+      const chave = `${fases.join()}|${u < 0.04 ? u : 1}`;
+      if (sujo || chave !== ultimasFases) draw();
+      sujo = false;
+      ultimasFases = chave;
       ativaEtapa();
     };
-    const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    let sujo = true;
+    const agenda = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const queue = () => { sujo = true; agenda(); };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, leve ? 1 : 2);
       const r = stage.getBoundingClientRect();
       SW = r.width;
       SH = r.height;
@@ -776,12 +858,13 @@
       queue();
     };
     new ResizeObserver(resize).observe(stage);
+    window.addEventListener('ph:leve', resize);
 
     // Cada quadro novo do vídeo redesenha; sem suporte a isso, um laço simples enquanto toca.
     if ('requestVideoFrameCallback' in video) {
       const onFrame = (_, meta) => {
         t = meta.mediaTime;
-        queue();
+        if (!leve || performance.now() - copiaEm > intervalo()) queue();
         video.requestVideoFrameCallback(onFrame);
       };
       video.requestVideoFrameCallback(onFrame);
@@ -815,7 +898,7 @@
       onUpdate: self => {
         if (saltando || self.progress <= u) return;
         u = self.progress;
-        queue();
+        agenda();
       }
     });
 
@@ -1181,6 +1264,7 @@
       if (alvo && !glowRaf) glowRaf = requestAnimationFrame(pinta);
     }, { passive: true });
     window.addEventListener('scroll', () => {
+      if (!alvo) return;
       const sob = document.elementFromPoint(px, py);
       define(sob && sob.closest ? sob.closest(GLOW) : null);
       if (alvo && !glowRaf) glowRaf = requestAnimationFrame(pinta);
