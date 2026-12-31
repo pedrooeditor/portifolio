@@ -327,7 +327,7 @@
     }
   }
 
-  // Showreel: quem clica na capa é levado até o vídeo, centralizado na tela.
+  // Vídeo de apresentação: quem clica na capa é levado até o vídeo, centralizado na tela.
   window.addEventListener('ph:reel', event => {
     const tela = event.detail;
     const folga = Math.max(16, (window.innerHeight - tela.offsetHeight) / 2);

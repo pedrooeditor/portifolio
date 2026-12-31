@@ -2,9 +2,9 @@
 
 O [portfólio](https://phmotions.com.br/) é estático e usa HTML, CSS e JavaScript. O GitHub Pages serve a raiz do projeto.
 
-## Showreel
+## Vídeo de apresentação
 
-O filme está em `videos/PH-Motions.mp4`. A capa vem do primeiro quadro e as legendas opcionais estão em `videos/PH-Motions.vtt`. O MP4 só é associado ao player quando o visitante abre o filme. Os links aos capítulos em `index.html` funcionam também como links diretos com tempo inicial. Ao trocar o vídeo, revise os tempos nas duas barras, a duração, a capa e as legendas.
+Fica logo abaixo da capa. O arquivo em Full HD é `videos/PH-Motions.mp4`; no celular, no modo leve e em rede lenta entra `videos/PH-Motions-720.mp4`. A prévia muda é `videos/PH-Motions-preview.mp4`, a imagem é `videos/PH-Motions-capa-*.webp` e as legendas estão em `videos/PH-Motions.vtt`. Ao trocar o vídeo, refaça esses arquivos e revise os tempos nas duas barras de `index.html`.
 
 ## Trabalhos
 

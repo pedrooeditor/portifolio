@@ -11,7 +11,7 @@
   select('before');
 })();
 
-/* Showreel: toca grande, na própria página */
+/* Vídeo de apresentação: toca grande, na própria página */
 (() => {
   'use strict';
   const reel = document.querySelector('[data-reel]');
@@ -89,11 +89,14 @@
   video.textTracks.addEventListener('change',ccState);
   caption.addEventListener('error',() => { cc.disabled = true; cc.textContent = 'Legendas indisponíveis'; });
 
-  // Outro vídeo com som começou, ou o showreel saiu da tela: ele pausa.
+  // Outro vídeo com som começou, ou este saiu da tela: ele pausa.
   document.addEventListener('play',e => { if(e.target !== video && !e.target.muted) video.pause(); },true);
   const root = document.documentElement;
   const rede = navigator.connection;
-  const economia = matchMedia('(prefers-reduced-motion: reduce)').matches || rede?.saveData || /2g|3g/.test(rede?.effectiveType || '');
+  const lenta = !!(rede?.saveData || /2g|3g/.test(rede?.effectiveType || ''));
+  const economia = lenta || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // No celular, no modo leve e em rede lenta entra a versão mais leve do vídeo.
+  if(innerWidth <= 900 || lenta || root.classList.contains('leve')) video.src = 'videos/PH-Motions-720.mp4';
   new IntersectionObserver(([entry]) => {
     if(!entry.isIntersecting) {
       previa.pause();
@@ -245,4 +248,36 @@
   else if (choice() !== 'denied') banner.hidden = false;
 })();
 
-
+/* Depoimento em áudio: tocar, pausar e avançar pela onda */
+(() => {
+  'use strict';
+  const box = document.querySelector('[data-dep]');
+  if(!box) return;
+  const audio = box.querySelector('audio'), button = box.querySelector('[data-dep-play]'), time = box.querySelector('[data-dep-tempo]');
+  const wave = box.querySelector('.dep-onda'), bars = Array.from(wave.children), icon = button.querySelector('use');
+  const total = time.textContent;
+  const draw = () => {
+    const part = audio.duration ? audio.currentTime/audio.duration : 0;
+    bars.forEach((bar,i) => bar.classList.toggle('on',i < part*bars.length));
+    time.textContent = audio.paused && !audio.currentTime ? total : '0:'+String(Math.floor(audio.currentTime)).padStart(2,'0');
+  };
+  let frame = 0;
+  const loop = () => { draw(); if(!audio.paused) frame = requestAnimationFrame(loop); };
+  const state = () => {
+    icon.setAttribute('href',audio.paused ? '#i-play' : '#i-pause');
+    button.setAttribute('aria-label',audio.paused ? 'Ouvir o áudio da cliente' : 'Pausar o áudio da cliente');
+    cancelAnimationFrame(frame);
+    loop();
+  };
+  button.addEventListener('click',() => { if(audio.paused) audio.play().catch(() => { time.textContent = 'erro'; }); else audio.pause(); });
+  wave.addEventListener('click',e => {
+    if(!audio.duration) return;
+    const r = wave.getBoundingClientRect();
+    audio.currentTime = (e.clientX-r.left)/r.width*audio.duration;
+    draw();
+  });
+  audio.addEventListener('play',state);
+  audio.addEventListener('pause',state);
+  audio.addEventListener('ended',() => { audio.currentTime = 0; state(); });
+  document.addEventListener('play',e => { if(e.target !== audio && !e.target.muted) audio.pause(); },true);
+})();

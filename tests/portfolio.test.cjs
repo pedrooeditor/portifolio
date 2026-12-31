@@ -90,7 +90,7 @@ test('capítulos têm links diretos e o mesmo tempo nas duas barras',()=>{
     return Number(m[1]);
   });
   assert.deepEqual(times,[0,38.6,53.5,88.95,0,38.6,53.5,88.95]);
-  for(const ext of ['jpg','mp4','vtt']) assert.ok(fs.statSync(path.join(root,'videos/PH-Motions.'+ext)).size>0);
+  for(const arq of ['.jpg','.mp4','-720.mp4','-preview.mp4','.vtt']) assert.ok(fs.statSync(path.join(root,'videos/PH-Motions'+arq)).size>0);
   assert.match(html,/<video data-reel-video[^>]+preload="none"/);
 });
 test('legendas ordenadas, sem sobreposição e dentro da duração',()=>{
