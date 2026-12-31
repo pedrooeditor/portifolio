@@ -11,77 +11,100 @@
   select('before');
 })();
 
+/* Showreel: toca grande, na própria página */
 (() => {
   'use strict';
-  const dialog = document.querySelector('[data-reel]');
-  if (!dialog?.showModal) return;
-  const video = dialog.querySelector('video');
-  const cc = dialog.querySelector('[data-cc]');
-  const status = dialog.querySelector('[data-reel-status]');
-  const links = Array.from(document.querySelectorAll('[data-chapter]'));
-  const chapters = Array.from(dialog.querySelectorAll('[data-chapter]'));
-  const starts = chapters.map(link => Number(link.dataset.chapter));
+  const reel = document.querySelector('[data-reel]');
+  if(!reel) return;
+  const one = name => reel.querySelector(`[data-reel-${name}]`);
+  const tela = one('tela'), video = one('video'), previa = one('previa'), abrir = one('abrir'), fim = one('fim'), status = one('status');
+  const cc = reel.querySelector('[data-cc]');
   const caption = video.querySelector('track');
+  const links = Array.from(document.querySelectorAll('[data-chapter]'));
+  const starts = Array.from(reel.querySelectorAll('.film-rail [data-chapter]'),link => Number(link.dataset.chapter));
+  let pending = null, started = false;
+  video.controls = false;
+
+  const say = text => { status.textContent = text; status.hidden = !text; };
   const ccState = () => cc.setAttribute('aria-pressed',String(caption.track.mode === 'showing'));
-  let origin, pending = null;
   const update = () => {
     const t = video.currentTime;
     const index = starts.reduce((last,start,k) => t >= start ? k : last,0);
     links.forEach(link => {
+      if(!link.closest('.film-rail')) return;
       const k = starts.indexOf(Number(link.dataset.chapter));
       const end = starts[k+1] ?? (video.duration || 119.7);
-      const value = Math.min(1,Math.max(0,(t-starts[k])/(end-starts[k])));
-      link.style.setProperty('--played',value*100+'%');
+      link.style.setProperty('--played',Math.min(1,Math.max(0,(t-starts[k])/(end-starts[k])))*100+'%');
       if(k === index) link.setAttribute('aria-current','time'); else link.removeAttribute('aria-current');
     });
   };
   const seek = () => {
-    if (pending === null || video.readyState < 1) return;
+    if(pending === null || video.readyState < 1) return;
     video.currentTime = pending;
     pending = null;
     update();
   };
+  const play = from => {
+    pending = from;
+    fim.hidden = true;
+    say('');
+    if(!started) {
+      started = true;
+      tela.classList.add('tocando');
+      previa.pause();
+      previa.removeAttribute('src');
+      previa.load();
+      video.controls = true;
+      window.phTrack?.('reel_open',{video_name:video.dataset.videoTitle});
+    }
+    if(video.error) video.load();
+    seek();
+    video.play().catch(error => {
+      if(!video.error && error.name !== 'AbortError') say('Toque em reproduzir para começar.');
+    });
+  };
+
   links.forEach(link => link.addEventListener('click', e => {
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    pending = Number(link.dataset.chapter);
-    if(!dialog.open) {
-      origin = link;
-      dialog.showModal();
-      document.body.classList.add('reel-open');
-      window.phTrack?.('reel_open',{video_name:video.dataset.videoTitle});
-    }
-    status.hidden = true;
-    if(!video.getAttribute('src') || video.error) video.src = link.getAttribute('href').split('#')[0];
-    seek();
-    video.play().catch(error=>{
-      if(!video.error && error.name !== 'AbortError' && dialog.open) {
-        status.textContent = 'Toque em reproduzir para começar.';
-        status.hidden = false;
-      }
-    });
+    play(Number(link.dataset.chapter));
+    const box = tela.getBoundingClientRect();
+    if(box.top < 0 || box.bottom > innerHeight) window.dispatchEvent(new CustomEvent('ph:reel',{detail:tela}));
+    video.focus({preventScroll:true});
   }));
+  one('rever').addEventListener('click',() => { play(0); video.focus({preventScroll:true}); });
   video.addEventListener('loadedmetadata',seek);
   video.addEventListener('timeupdate',update);
-  video.addEventListener('playing',()=>status.hidden=true);
-  video.addEventListener('error',()=>{
-    if(!dialog.open || !video.getAttribute('src')) return;
-    status.textContent = 'Não foi possível carregar o vídeo. Escolha um capítulo para tentar novamente.';
-    status.hidden=false;
+  video.addEventListener('playing',() => { fim.hidden = true; say(''); });
+  video.addEventListener('ended',() => {
+    if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    fim.hidden = false;
   });
-  cc.addEventListener('click',()=>{
+  video.addEventListener('error',() => { if(started) say('Não foi possível carregar o vídeo. Escolha um trecho para tentar novamente.'); });
+
+  cc.addEventListener('click',() => {
     caption.track.mode = caption.track.mode === 'showing' ? 'disabled' : 'showing';
     ccState();
   });
   video.textTracks.addEventListener('change',ccState);
-  caption.addEventListener('error',()=>{ cc.disabled=true; cc.textContent='Legendas indisponíveis'; });
-  dialog.querySelector('[data-reel-close]').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',ev=>{ if(ev.target===dialog) dialog.close(); });
-  dialog.addEventListener('close',()=>{
-    video.pause();
-    document.body.classList.remove('reel-open');
-    origin?.focus({preventScroll:true});
-  });
+  caption.addEventListener('error',() => { cc.disabled = true; cc.textContent = 'Legendas indisponíveis'; });
+
+  // Outro vídeo com som começou, ou o showreel saiu da tela: ele pausa.
+  document.addEventListener('play',e => { if(e.target !== video && !e.target.muted) video.pause(); },true);
+  const root = document.documentElement;
+  const rede = navigator.connection;
+  const economia = matchMedia('(prefers-reduced-motion: reduce)').matches || rede?.saveData || /2g|3g/.test(rede?.effectiveType || '');
+  new IntersectionObserver(([entry]) => {
+    if(!entry.isIntersecting) {
+      previa.pause();
+      if(document.fullscreenElement !== video && document.pictureInPictureElement !== video) video.pause();
+    } else if(!started && !economia && !root.classList.contains('leve')) {
+      if(!previa.getAttribute('src')) previa.src = 'videos/PH-Motions-preview.mp4';
+      previa.play().catch(() => {});
+    }
+  },{threshold:.12}).observe(tela);
+  previa.addEventListener('playing',() => previa.classList.add('on'));
+  window.addEventListener('ph:leve',() => { previa.pause(); previa.classList.remove('on'); });
 })();
 
 /* Barra de vidro: a lente segue o mouse, marca a seção atual e pode ser arrastada */

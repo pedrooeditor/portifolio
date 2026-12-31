@@ -327,9 +327,12 @@
     }
   }
 
-  document.querySelector('[data-reel]')?.addEventListener('toggle', event => {
-    if(event.target.open) { lenis?.stop(); suspendPreviews(true); }
-    else { if (!menuOpen && !playerOpen) lenis?.start(); suspendPreviews(document.hidden || playerOpen); }
+  // Showreel: quem clica na capa é levado até o vídeo, centralizado na tela.
+  window.addEventListener('ph:reel', event => {
+    const tela = event.detail;
+    const folga = Math.max(16, (window.innerHeight - tela.offsetHeight) / 2);
+    if (lenis) lenis.scrollTo(tela, { offset: -folga, duration: 1.1 });
+    else window.scrollTo({ top: tela.getBoundingClientRect().top + window.scrollY - folga, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
   let ready = false;
