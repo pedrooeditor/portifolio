@@ -11,17 +11,6 @@
   const WHATSAPP = '5511933596263';
   const MSG_PADRAO = 'Olá, Pedro! Vi seu portfólio e quero conversar sobre um projeto.';
 
-  const APRESENTACAO = {
-    id: 'presentation',
-    categoria: 'Pedro Simões',
-    titulo: 'Vídeo de Apresentação',
-    formato: 'horizontal',
-    url: 'videos/apresentacao.mp4',
-    preview: 'videos/apresentacao-preview.mp4',
-    poster: 'videos/apresentacao.webp',
-    resumo: 'Quem eu sou, como eu penso cada corte e o que posso fazer pelo seu vídeo.'
-  };
-
   const RESUMO = {
     direct: 'Criativo de resposta direta: gancho nos primeiros segundos, oferta clara e CTA no ponto certo — com legendas, B-roll e sound design acompanhando cada argumento.',
     vsl: 'Narrativa, atmosfera, color grading e desenho de som trabalhando juntos, sem perder a clareza da oferta.',
@@ -81,15 +70,6 @@
       poster: 'videos/clovis-bruto.webp',
       resumo: 'Assim o material chegou. Compare com o corte final logo ao lado.'
     },
-    // Fundo do início: começo do vídeo de apresentação, sem som (no celular em pé, recorte vertical mais leve).
-    {
-      id: 'hero-fundo',
-      categoria: '',
-      titulo: '',
-      formato: 'horizontal',
-      preview: window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches ? 'videos/apresentacao-fundo-vertical.mp4' : 'videos/apresentacao-fundo.mp4',
-      poster: 'videos/apresentacao-fundo.jpg'
-    },
     // Seção "antes e depois": bruto cortado, edição e faixa sem legenda num único vídeo (ver BA_LAYOUT).
     { id: 'ba-processo', categoria: '', titulo: '', formato: 'horizontal', preview: 'videos/ba-processo.mp4', leve: 'videos/ba-processo-leve.mp4', poster: 'videos/ba-processo.webp' }
   ];
@@ -129,7 +109,7 @@
   const track = (name, extra) => { try { if (window.phTrack) window.phTrack(name, extra); } catch (_) {} };
   const safePlay = v => { try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} };
 
-  const VIDEOS = { [APRESENTACAO.id]: APRESENTACAO };
+  const VIDEOS = {};
   PROJETOS.concat(EXTRAS).forEach(p => { VIDEOS[p.id] = p; });
   Object.values(MAIS_DO_CLIENTE).forEach(c => c.videos.forEach(v => { VIDEOS[v.id] = { categoria: c.nome, resumo: '', ...v }; }));
 
@@ -592,30 +572,6 @@
         running = false;
       }
     }).observe(ticker);
-  }
-
-  /* ==========================================================================
-     Hero: vídeo em tela cheia no fundo, devagar; sobe com a página ao rolar
-     ========================================================================== */
-
-  const HERO_VELOCIDADE = 0.8;
-  const heroMedia = $('[data-hero-media]');
-  if (heroMedia) {
-    const video = $('video', heroMedia);
-    const slow = () => { video.playbackRate = HERO_VELOCIDADE; };
-    video.addEventListener('loadedmetadata', slow);
-    video.addEventListener('play', slow);
-
-    if (animate && finePointer) {
-      gsap.set(video, { scale: 1.06 });
-      const qx = gsap.quickTo(video, 'x', { duration: 1.2, ease: 'power3' });
-      const qy = gsap.quickTo(video, 'y', { duration: 1.2, ease: 'power3' });
-      window.addEventListener('pointermove', e => {
-        if (window.scrollY > window.innerHeight) return;
-        qx((e.clientX / window.innerWidth - 0.5) * -24);
-        qy((e.clientY / window.innerHeight - 0.5) * -16);
-      }, { passive: true });
-    }
   }
 
   /* ==========================================================================
@@ -1333,11 +1289,7 @@
       prevBtn.hidden = idx < 0;
       nextBtn.hidden = idx < 0;
       descEl.textContent = v.resumo || '';
-      ctaEl.href = waLink(
-        id === APRESENTACAO.id
-          ? 'Olá, Pedro! Assisti sua apresentação e quero conversar sobre um projeto.'
-          : `Olá, Pedro! Vi o projeto "${v.titulo}" (${v.categoria}) no seu portfólio e quero um vídeo nesse estilo.`
-      );
+      ctaEl.href = waLink(`Olá, Pedro! Vi o projeto "${v.titulo}" (${v.categoria}) no seu portfólio e quero um vídeo nesse estilo.`);
       errEl.hidden = true;
       big.hidden = true;
       loading.classList.add('is-on');
