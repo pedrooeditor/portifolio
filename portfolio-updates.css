@@ -561,3 +561,33 @@
 
 /* Player: vídeo horizontal no celular em pé, com as setas abaixo dele em vez de por cima */
 @media (max-width:900px) and (orientation:portrait){.is-h .pl-nav{top:calc(50% + 28.125vw + 34px)}}
+
+/* Resultados por objetivo, junto dos depoimentos */
+.meta{margin-top:clamp(48px,6vw,88px)}
+.meta-topo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px clamp(24px,4vw,64px);align-items:end;margin-bottom:clamp(22px,2.6vw,36px)}
+.meta-topo h3{margin:0;font:900 clamp(1.6rem,2.7vw,2.6rem)/1.08 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+.meta-topo em{color:#e0301f;font-style:normal}
+.meta-topo p{margin:0;color:#d3c9c4;line-height:1.55}
+.meta-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(20px,2.6vw,38px) 0;border-top:1px solid var(--line)}
+.meta-texto h4{margin:0 0 14px;font:600 1.35rem/1.2 var(--marca)}
+.meta-num{margin:0 0 14px;font:600 1.25rem/1.25 var(--marca)}
+.meta-num b{display:block;margin-bottom:4px;color:var(--gold-soft);font:800 clamp(3.6rem,6.6vw,6.4rem)/.9 var(--marca);white-space:nowrap}
+.meta-texto>p:not(.meta-num){max-width:30em;margin:0 0 22px;color:#d3c9c4;line-height:1.55}
+.meta-prints{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(12px,1.6vw,24px);align-items:center;padding:clamp(12px,1.6vw,24px);border-radius:6px;background:#0b1014}
+.meta-prints--reel{grid-template-columns:minmax(0,1fr) minmax(0,.42fr)}
+.meta-prints img{display:block;width:100%;height:auto}
+.meta-prints--reel>img{border-radius:10px}
+.meta-print{position:relative;display:block}
+/* Contorno vermelho no número que importa em cada print */
+.meta-print::after{content:"";position:absolute;width:46.8%;height:43.6%;border:2px solid #e0301f;border-radius:14px;pointer-events:none}
+.meta-print--seg::after{left:51.7%;top:53.1%}
+.meta-print--vis::after{left:1.6%;top:3.3%}
+.meta-nota{margin:0;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+@media (max-width:900px){
+  .meta-topo,.meta-item{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .meta-prints,.meta-prints--reel{grid-template-columns:1fr}
+  .meta-prints--reel>img{aspect-ratio:4/3;object-fit:cover;object-position:50% 38%}
+  .meta-texto .btn{width:100%}
+}
