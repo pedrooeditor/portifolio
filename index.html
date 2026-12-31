@@ -49,8 +49,8 @@
     <link rel="preload" href="fonts/archivo-titulo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/saira-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" type="image/webp" href="img/pedro-1125.webp" imagesrcset="img/pedro-760.webp 760w, img/pedro-1125.webp 1125w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20270101c" />
-    <link rel="stylesheet" href="portfolio-updates.css?v=20270101c" />
+    <link rel="stylesheet" href="style.css?v=20270101e" />
+    <link rel="stylesheet" href="portfolio-updates.css?v=20270101e" />
 
     <script type="application/ld+json">
       {
@@ -134,8 +134,8 @@
           var dt = Math.min(60, t - antes); antes = t;
           c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
           if (!t1) {
-            var alvo = pronto || t - t0 > 2200 ? 1 : Math.min(.82, (t - t0) / 900);
-            cheio = Math.min(alvo, cheio + dt / 700);
+            var alvo = pronto || t - t0 > 1300 || (t > 1700 && t - t0 > 350) ? 1 : Math.min(.82, (t - t0) / 900);
+            cheio = Math.min(alvo, cheio + dt / (t0 > 900 ? 380 : 700)); // quem já esperou a internet não espera de novo
             marca(1, 1 - Math.pow(1 - cheio, 2));
             if (cheio >= 1) t1 = t + 60;
             return requestAnimationFrame(quadro);
@@ -185,7 +185,7 @@
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
     <header class="hdr" data-header>
-      <a class="logo" href="#top" aria-label="Pedro Simões — voltar ao início">
+      <a class="logo" href="#top" aria-label="Pedro Simões PH Motions, voltar ao início">
         <svg class="logo-p" viewBox="0 0 82 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M14 0H62L82 20V48L62 68H30V84L14 100H0V14ZM30 18V50L58 34Z"/></svg>
         <span class="logo-t"><span class="logo-name">Pedro Simões</span><span class="logo-tag">PH Motions</span></span>
       </a>
@@ -263,7 +263,7 @@
           <div class="obras" data-work-grid>
             <article class="obra" data-reveal>
               <a class="case-poster" href="videos/bastidores.mp4" data-open-video="bastidores" data-case-preview="bastidores" data-video-title="Bastidores com Renato Cariani" aria-label="Assistir ao vídeo Bastidores com Renato Cariani">
-                <img src="videos/bastidores.jpg" alt="" loading="lazy" decoding="async" />
+                <img src="videos/bastidores.webp" width="560" height="996" alt="" loading="lazy" decoding="async" />
                 <span class="obra-tempo">1:14</span>
                 <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </a>
@@ -271,7 +271,7 @@
             </article>
             <article class="obra" data-reveal>
               <a class="case-poster" href="videos/edu-grimaldi.mp4" data-open-video="edu" data-case-preview="edu" data-video-title="A luta por trás da luta" aria-label="Assistir ao vídeo A luta por trás da luta">
-                <img src="videos/edu-grimaldi.jpg" alt="" loading="lazy" decoding="async" />
+                <img src="videos/edu-grimaldi.webp" width="560" height="996" alt="" loading="lazy" decoding="async" />
                 <span class="obra-tempo">1:11</span>
                 <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </a>
@@ -280,7 +280,7 @@
             </article>
             <article class="obra" data-reveal>
               <a class="case-poster" href="videos/clovis-editado.mp4" data-open-video="clovis" data-case-preview="clovis" data-video-title="Clóvis de Barros Filho" aria-label="Assistir ao vídeo Clóvis de Barros Filho">
-                <img src="videos/clovis-editado.jpg" alt="" loading="lazy" decoding="async" />
+                <img src="videos/clovis-editado.webp" width="560" height="996" alt="" loading="lazy" decoding="async" />
                 <span class="obra-tempo">1:14</span>
                 <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </a>
@@ -289,7 +289,7 @@
             <div class="obras-lado">
               <article class="obra obra--h" data-reveal>
                 <a class="case-poster" href="videos/PH-Motions.mp4" data-chapter="0" aria-label="Assistir ao showreel da PH Motions">
-                  <img src="videos/PH-Motions.jpg" alt="" loading="lazy" decoding="async" />
+                  <img src="videos/PH-Motions.webp" width="800" height="450" alt="" loading="lazy" decoding="async" />
                   <span class="obra-tempo">2:00</span>
                   <span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
                 </a>
@@ -329,7 +329,7 @@
           <div class="ba-grid" data-ba-quick>
             <figure class="ba-item ba-before" data-reveal>
               <button class="ba-media" type="button" data-open-video="clovis-bruto" data-video-title="Antes — Material bruto" aria-label="Assistir o material bruto com som">
-                <img class="ba-poster" src="videos/clovis-bruto.jpg" alt="" loading="lazy" decoding="async" />
+                <img class="ba-poster" src="videos/clovis-bruto.webp" width="960" height="540" alt="" loading="lazy" decoding="async" />
                 <span class="ba-tag">Antes</span>
                 <span class="card-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </button>
@@ -340,7 +340,7 @@
 
             <figure class="ba-item ba-after" data-reveal>
               <button class="ba-media" type="button" data-open-video="clovis" data-video-title="Depois — Corte Clóvis de Barros Filho" aria-label="Assistir o vídeo editado com som">
-                <img class="ba-poster" src="videos/clovis-editado.jpg" alt="" loading="lazy" decoding="async" />
+                <img class="ba-poster" src="videos/clovis-editado.webp" width="560" height="996" alt="" loading="lazy" decoding="async" />
                 <span class="ba-tag ba-tag--on">Depois</span>
                 <span class="card-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span>
               </button>
@@ -401,7 +401,7 @@
               <p class="about-lead" data-reveal>Editor de vídeo focado no tipo de conteúdo que precisa dar resultado.</p>
             </div>
             <button class="retrato-video" type="button" data-open-video="presentation" data-video-title="Vídeo de apresentação" aria-label="Assistir vídeo de apresentação do Pedro, 2 minutos e 16 segundos" data-reveal>
-              <span class="case-poster"><img src="videos/apresentacao.jpg" alt="" loading="lazy" decoding="async" /><span class="obra-tempo">2:16</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
+              <span class="case-poster"><img src="videos/apresentacao.webp" width="640" height="360" alt="" loading="lazy" decoding="async" /><span class="obra-tempo">2:16</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
               <span class="retrato-legenda">Me conheça em 2 minutos</span>
             </button>
           </div>
@@ -732,7 +732,7 @@
           <h2 id="reel-title">PH Motions · Showreel</h2>
           <button class="reel-close" type="button" data-reel-close aria-label="Fechar showreel" autofocus>×</button>
         </header>
-        <video data-reel-video data-video-title="PH Motions · Showreel" controls playsinline preload="none" poster="videos/PH-Motions.jpg" aria-label="Showreel de Pedro Simões">
+        <video data-reel-video data-video-title="PH Motions · Showreel" controls playsinline preload="none" poster="videos/PH-Motions.webp" aria-label="Showreel de Pedro Simões">
           <track kind="captions" label="Português" srclang="pt-BR" src="videos/PH-Motions.vtt">
         </video>
         <p role="status" data-reel-status hidden></p>
@@ -752,9 +752,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js?v=20270101c" defer></script>
+    <script src="script.js?v=20270101e" defer></script>
     <script src="analytics-config.js?v=20261029" defer></script>
-    <script src="portfolio-updates.js?v=20270101c" defer></script>
+    <script src="portfolio-updates.js?v=20270101e" defer></script>
   </body>
 </html>
 
