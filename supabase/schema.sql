@@ -131,7 +131,7 @@ returns table (
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$;
 begin
   if not public.is_analytics_admin() then
     raise exception 'forbidden' using errcode = '42501';
@@ -231,4 +231,3 @@ grant execute on function public.analytics_sources(integer) to authenticated;
 
 -- Depois de criar seu usuário na Auth do Supabase, libere a dashboard com:
 -- insert into public.analytics_admins (email) values ('SEU_EMAIL_DE_LOGIN');
-

@@ -30,6 +30,7 @@
 
   let warned = false;
   const track = (eventName, extra = {}) => {
+    try { if (storage.getItem("ph_analytics_consent") !== "granted") return; } catch (_) { return; }
     if (!eventName) return;
     const payload = {
       visitor_id: visitorId,
@@ -160,7 +161,7 @@
   };
 
   const attachVideo = video => {
-    if (!video || attached.has(video) || !video.matches('[data-pl-video]')) return;
+    if (!video || attached.has(video) || !video.matches('[data-pl-video], [data-reel-video]')) return;
     attached.add(video);
     const state = { name: '', milestones: new Set(), watchSince: null, pendingWatch: 0 };
     videoStates.set(video, state);

@@ -5,8 +5,7 @@
   /* ==========================================================================
      CONFIGURAÇÃO
      Para adicionar um trabalho novo: coloque o vídeo em /videos, copie um bloco
-     dentro de PROJETOS e troque id, textos, url e poster. O card aparece
-     sozinho na grade de trabalhos e entra na sequência do player.
+     dentro de PROJETOS e troque id, textos, url e poster. Inclua também o cartão em index.html e a página do projeto.
      ========================================================================== */
 
   const WHATSAPP = '5511933596263';
@@ -63,6 +62,13 @@
     }
   ];
 
+  // Outros vídeos do mesmo cliente. Com um item aqui, o botão "Ver mais" aparece sozinho no cartão dele.
+  // Exemplo: { id: 'edu-2', titulo: 'Nome do vídeo', formato: 'vertical', tempo: '0:45',
+  //            url: 'videos/edu-2.mp4', preview: 'videos/edu-2-preview.mp4', poster: 'videos/edu-2.jpg', resumo: '' }
+  const MAIS_DO_CLIENTE = {
+    edu: { nome: 'Edu Grimaldi', videos: [] }
+  };
+
   // Material bruto usado na comparação "antes e depois" (fora da grade).
   const EXTRAS = [
     {
@@ -112,6 +118,7 @@
 
   const VIDEOS = { [APRESENTACAO.id]: APRESENTACAO };
   PROJETOS.concat(EXTRAS).forEach(p => { VIDEOS[p.id] = p; });
+  Object.values(MAIS_DO_CLIENTE).forEach(c => c.videos.forEach(v => { VIDEOS[v.id] = { categoria: c.nome, resumo: '', ...v }; }));
 
   // Seções fixadas (pin) ficam estáveis quando a página sempre recarrega do topo.
   if ('scrollRestoration' in history && !location.hash) {
@@ -136,8 +143,40 @@
   $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
 
   /* ==========================================================================
-     Grade de trabalhos (gerada a partir de PROJETOS)
+     Prévias dos cartões de projetos
      ========================================================================== */
+
+  // "Ver mais": abre os outros vídeos do cliente logo abaixo da grade.
+  const maisPainel = $('[data-mais-painel]');
+  $$('[data-mais]').forEach(botao => {
+    const cliente = MAIS_DO_CLIENTE[botao.dataset.mais];
+    if (!maisPainel || !cliente || !cliente.videos.length) return;
+    const rotulo = `Ver mais ${cliente.videos.length} de ${cliente.nome}`;
+    botao.hidden = false;
+    botao.textContent = rotulo;
+    botao.addEventListener('click', () => {
+      const abrir = botao.getAttribute('aria-expanded') !== 'true';
+      botao.setAttribute('aria-expanded', String(abrir));
+      botao.textContent = abrir ? 'Mostrar menos' : rotulo;
+      if (abrir) {
+        $$('[data-mais][aria-expanded="true"]').forEach(o => { if (o !== botao) o.click(); });
+        maisPainel.innerHTML = `<div><h3>Mais vídeos de ${esc(cliente.nome)}</h3><div class="mais-lista">${cliente.videos.map(v => `
+          <a class="obra obra--${v.formato === 'horizontal' ? 'h' : 'v'}" href="${esc(v.url)}" data-open-video="${esc(v.id)}" data-video-title="${esc(v.titulo)}">
+            <span class="case-poster" data-case-preview="${esc(v.id)}"><img src="${esc(v.poster)}" alt="" loading="lazy" decoding="async"><span class="obra-tempo">${esc(v.tempo || '')}</span><span class="case-play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></span>
+            <strong>${esc(v.titulo)}</strong></a>`).join('')}</div></div>`;
+        maisPainel.hidden = false;
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => maisPainel.classList.toggle('aberto', abrir)));
+      setTimeout(() => {
+        if (!abrir) maisPainel.hidden = true;
+        else if (maisPainel.getBoundingClientRect().top > innerHeight * 0.45) {
+          const y = window.scrollY + maisPainel.getBoundingClientRect().top - innerHeight * 0.3;
+          if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+        refreshLayout(0);
+      }, 520);
+    });
+  });
 
   // Os cartões estão no HTML para funcionarem também sem JavaScript.
   if (finePointer && canAutoplay) {
@@ -186,7 +225,7 @@
   const suspendPreviews = on => {
     previewsSuspended = on;
     previews.forEach(v => {
-      if (on) v.pause();
+      if (on || (v.dataset.preview === 'ba-processo' && root.classList.contains('ba-static'))) v.pause();
       else if (v._visible && shouldAutoplay(v)) safePlay(v);
     });
   };
@@ -203,6 +242,7 @@
       entries.forEach(e => {
         const v = e.target;
         v._visible = e.isIntersecting;
+        if (v.dataset.preview === 'ba-processo' && root.classList.contains('ba-static')) return;
         if (e.isIntersecting) {
           loadPreview(v);
           if (shouldAutoplay(v) && !previewsSuspended) safePlay(v);
@@ -223,7 +263,7 @@
       warm.observe(workSection);
     }
   } else {
-    previews.forEach(v => { loadPreview(v); if (shouldAutoplay(v)) safePlay(v); });
+    previews.forEach(v => { if(v.dataset.preview === 'ba-processo') return; loadPreview(v); if (shouldAutoplay(v)) safePlay(v); });
   }
 
   document.addEventListener('visibilitychange', () => suspendPreviews(document.hidden || playerOpen));
@@ -245,7 +285,11 @@
     }
   }
 
-  const intro = $('[data-intro]');
+  document.querySelector('[data-reel]')?.addEventListener('toggle', event => {
+    if(event.target.open) { lenis?.stop(); suspendPreviews(true); }
+    else { if (!menuOpen && !playerOpen) lenis?.start(); suspendPreviews(document.hidden || playerOpen); }
+  });
+
   let ready = false;
   const onReady = () => {
     if (ready) return;
@@ -255,15 +299,11 @@
     refreshLayout(80);
   };
 
-  const introActive = Boolean(intro) && !root.classList.contains('no-intro') && getComputedStyle(intro).display !== 'none';
-  if (introActive) {
-    try { sessionStorage.setItem('ps_intro_seen', '1'); } catch (_) {}
+  // A abertura (script no início do index.html) avisa quando a página começa a aparecer.
+  if ($('[data-abertura]') && !root.classList.contains('entrou')) {
     if (lenis) lenis.stop();
-    setTimeout(onReady, 1150);
-    intro.addEventListener('animationend', e => { if (e.animationName === 'intro-done') intro.remove(); });
-    intro.addEventListener('click', () => { intro.remove(); onReady(); });
+    window.addEventListener('ph:aberta', onReady, { once: true });
   } else {
-    if (intro) intro.remove();
     requestAnimationFrame(() => requestAnimationFrame(onReady));
   }
 
@@ -281,7 +321,7 @@
     if (!menu || menuOpen) return;
     menuOpen = true;
     clearTimeout(menuTimer);
-    menu.hidden = false;
+    menu.hidden = false; menu.inert = false;
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
     root.classList.add('menu-open');
     document.querySelectorAll('main, .footer, .dock').forEach(el => { el.inert = true; });
@@ -296,6 +336,7 @@
   const closeMenu = (restoreFocus = true) => {
     if (!menu || !menuOpen) return;
     menuOpen = false;
+    menu.inert = true;
     menu.classList.remove('is-open');
     root.classList.remove('menu-open');
     document.querySelectorAll('main, .footer, .dock').forEach(el => { el.inert = false; });
@@ -321,9 +362,14 @@
 
   /* ---------- Links internos com rolagem suave ---------- */
 
+  let saltando = false;
+  ['wheel', 'touchstart'].forEach(tipo => window.addEventListener(tipo, () => { saltando = false; }, { passive: true }));
+
   const scrollToHash = hash => {
     const target = hash === '#top' ? 0 : document.getElementById(hash.slice(1));
     if (target === null) return false;
+    saltando = true;
+    setTimeout(() => { saltando = false; }, 1700);
     if (lenis) lenis.scrollTo(target, { duration: 1.5 });
     else if (target === 0) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -389,13 +435,25 @@
     $$('#contato, .footer, .ba-pin').forEach(b => dockIO.observe(b));
 
     const navLinks = $$('[data-nav-link]');
-    const navIO = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === `#${e.target.id}`));
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main section[id]').forEach(s => navIO.observe(s));
+    const sections = $$('main section[id]');
+    let activeSection;
+    const syncNav = () => {
+      let current = '';
+      for (const s of sections) {
+        if (s.getBoundingClientRect().top <= innerHeight * .38) current = s.id;
+      }
+      if(current === 'antes-depois') current='trabalhos';
+      if(current === activeSection) return;
+      activeSection = current;
+      for (const link of navLinks) {
+        const active = link.hash === '#' + current;
+        link.classList.toggle('is-active',active);
+        if (active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+      }
+    };
+    window.addEventListener('scroll',syncNav,{passive:true});
+    window.addEventListener('resize',syncNav);
+    syncNav();
   }
 
   /* ==========================================================================
@@ -532,14 +590,10 @@
   const BA_TRILHA = '7gqzyzvzzuurrpnrrnrljggedbbbaehiddbehfceea9656435afkqpoolkiijiijtzqrrsvlboiibdokjklkggkjjintqkgfccaa9aca87656876554gmljcclpj9hh75gqrxxyrrupmmljkjhgilhcitqjfeyhfgedfgfddhoqmgkntnlllnkggegmnmgfiqryvklhekomchgjjgtytvzxwvtqoppqqsspnkkjikjgghhhggginrwyyorsrmhillmjhhihjlkkkljifkjzmjhfipkifhhkgimhllkkiglohgggeefejotzvtrilqzzznjllmmjnhlnrrig';
 
   const baPin = $('[data-ba-pin]');
-  const baToggle = $('[data-ba-toggle]');
-  const baExit = $('[data-ba-exit]');
-  let baInitialized = false, baScroll = null;
-  let resumeBa = () => {}, stopBa = () => {};
-  root.classList.add('ba-static');
-  const initBaGuide = () => {
-    if (!baPin || !animate || !canAutoplay || baInitialized) return;
-    baInitialized = true;
+  // Sem animação (ou com economia de dados), fica a comparação lado a lado.
+  const editaNaRolagem = Boolean(baPin) && animate && canAutoplay;
+  root.classList.toggle('ba-static', !editaNaRolagem);
+  if (editaNaRolagem) {
     const L = BA_LAYOUT;
     const video = $('video', baPin);
     const stage = $('[data-ba-stage]', baPin);
@@ -661,7 +715,7 @@
         const larg = iw * 0.72;
         const passo = larg / n;
         const meio = faixaY + faixaH * 0.42;
-        g.fillStyle = `rgba(90,175,255,${0.95 * vTrilha})`;
+        g.fillStyle = `rgba(224,44,24,${0.95 * vTrilha})`;
         for (let i = 0; i < n; i++) {
           const pos = Math.floor(t * 15) + i - (n >> 1);
           const ch = BA_TRILHA[((pos % BA_TRILHA.length) + BA_TRILHA.length) % BA_TRILHA.length];
@@ -749,12 +803,47 @@
       warm.observe(baPin);
     }
 
-    baScroll = ScrollTrigger.create({
-      trigger: baPin.parentElement,
+    // A edição só anda para frente e acontece uma vez por visita: recarregar a página começa de novo.
+    const trilho = baPin.parentElement;
+    const baScroll = ScrollTrigger.create({
+      trigger: trilho,
       start: 'top top',
       end: 'bottom bottom',
-      onUpdate: self => { u = self.progress; queue(); }
+      onUpdate: self => {
+        if (saltando || self.progress <= u) return;
+        u = self.progress;
+        queue();
+      }
     });
+
+    // Depois de vista, a seção encolhe para uma tela normal, com o vídeo já editado.
+    let parado;
+    const encerra = () => {
+      if (u < 0.93 || trilho.getBoundingClientRect().bottom > window.innerHeight + 2) return;
+      window.removeEventListener('scroll', aoRolar);
+      baScroll.kill();
+      u = 1;
+      queue();
+      const antes = baPin.getBoundingClientRect().top;
+      root.classList.add('ba-feito');
+      const y = window.scrollY + baPin.getBoundingClientRect().top - antes;
+      if (lenis) {
+        // Mantém o embalo da roda do mouse ao trocar a altura da página.
+        const embalo = lenis.targetScroll - lenis.animatedScroll;
+        lenis.resize();
+        lenis.scrollTo(y, { immediate: true, force: true });
+        if (Math.abs(embalo) > 2) lenis.scrollTo(y + embalo, { lerp: 0.09 });
+      } else window.scrollTo({ top: y, behavior: 'instant' });
+      lastY = y;
+      refreshLayout(400);
+    };
+    // No toque, só com a rolagem parada, para não cortar o impulso do dedo.
+    const aoRolar = () => {
+      clearTimeout(parado);
+      if (finePointer && trilho.getBoundingClientRect().bottom < window.innerHeight * 0.4) encerra();
+      else parado = setTimeout(encerra, 160);
+    };
+    window.addEventListener('scroll', aoRolar, { passive: true });
 
     // O navegador só libera áudio depois de um clique, por isso o botão.
     const syncSound = () => {
@@ -790,29 +879,18 @@
       }
       syncSound();
     });
-    resumeBa = () => { loadPreview(video); if (canAutoplay) safePlay(video); };
-    stopBa = () => { video.pause(); video.muted = true; syncSound(); };
-  };
-  const setBaGuide = on => {
-    if (!baToggle || !baPin) return;
-    if (on) {
-      root.classList.remove('ba-static'); initBaGuide();
-      if (baScroll) baScroll.enable();
-      resumeBa(); refreshLayout(0);
-      requestAnimationFrame(() => baPin.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    } else {
-      stopBa(); if (baScroll) baScroll.disable();
-      root.classList.add('ba-static'); refreshLayout(0);
-      baToggle.focus({ preventScroll: true });
-      $('#antes-depois')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    baToggle.setAttribute('aria-expanded', String(on));
-  };
-  if (baToggle) {
-    baToggle.hidden = !(baPin && animate && canAutoplay);
-    baToggle.addEventListener('click', () => setBaGuide(baToggle.getAttribute('aria-expanded') !== 'true'));
   }
-  baExit?.addEventListener('click', () => setBaGuide(false));
+
+  /* ==========================================================================
+     Sobre: a palavra e a foto andam em velocidades diferentes
+     ========================================================================== */
+
+  const retrato = $('[data-retrato]');
+  if (retrato && animate) {
+    const st = { trigger: retrato, start: 'top bottom', end: 'bottom top', scrub: true };
+    gsap.fromTo($('.retrato-palavra span', retrato), { yPercent: 16 }, { yPercent: -10, ease: 'none', scrollTrigger: st });
+    gsap.fromTo($('.retrato-foto', retrato), { y: 70 }, { y: -10, ease: 'none', scrollTrigger: { ...st, end: 'center center' } });
+  }
 
   /* ==========================================================================
      Manifesto: acende palavra por palavra
@@ -849,7 +927,7 @@
   const svcItems = $$('.svc');
   const svcFloat = $('[data-svc-float]');
   const svcList = $('[data-svc-list]');
-  if (svcFloat && svcList && finePointer && !reduceMotion) {
+  if (svcFloat && svcList && finePointer && canAutoplay) {
     const fv = $('video', svcFloat);
     fv.muted = true;
     let tx = 0;
@@ -978,7 +1056,7 @@
     brief.addEventListener('submit', e => e.preventDefault());
     briefSend.addEventListener('click', () => {
       const b = read();
-      track('brief_prepared', { metadata: { tipo: b.tipo, volume: b.volume, prazo: b.prazo } });
+      track('brief_send', { metadata: { tipo: b.tipo, volume: b.volume, prazo: b.prazo } });
     });
     build();
   }
@@ -996,6 +1074,13 @@
   };
 
   $$('[data-copy]').forEach(btn => {
+    let resetCopy;
+    const check = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    check.setAttribute('class','i copy-check');
+    check.setAttribute('viewBox','0 0 20 20');
+    check.setAttribute('aria-hidden','true');
+    check.innerHTML='<path d="M2 10l5 5L18 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    btn.prepend(check);
     btn.addEventListener('click', async () => {
       const text = btn.dataset.copy;
       let ok = false;
@@ -1015,10 +1100,12 @@
       toast(ok ? 'E-mail copiado ✓' : text);
       const label = $('span', btn);
       if (ok && label) {
+        clearTimeout(resetCopy);
+        btn.classList.add('copied');
         label.textContent = 'Copiado';
-        setTimeout(() => { label.textContent = 'Copiar'; }, 2000);
+        resetCopy = setTimeout(() => { btn.classList.remove('copied'); label.textContent = 'Copiar'; }, 2000);
       }
-      track('email_copy');
+      if (ok) track('email_copy');
     });
   });
 
@@ -1039,7 +1126,7 @@
   }
 
   /* ==========================================================================
-     Brilho azul sob o cursor em botões e caixas clicáveis (só mouse)
+     Brilho vermelho sob o cursor em botões e caixas clicáveis (só mouse)
      ========================================================================== */
 
   if (finePointer && !reduceMotion) {

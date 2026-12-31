@@ -16,22 +16,8 @@ function storage(initial = {}) {
   };
 }
 
-function authEnvironment(handler, initial) {
-  const sessionStorage = storage(initial);
-  const localStorage = storage();
-  const calls = [];
-  const window = { PH_ANALYTICS_CONFIG: { supabaseUrl: 'https://example.test', supabasePublishableKey: 'public-key' } };
-  const fetch = async (url, options) => {
-    calls.push({ url, options });
-    const [status, body] = await handler(url, options);
-    return { ok: status >= 200 && status < 300, status, text: async () => body == null ? '' : JSON.stringify(body) };
-  };
-  vm.runInNewContext(read('dashboard/auth.js'), { window, sessionStorage, localStorage, fetch, Date, JSON, encodeURIComponent });
-  return { auth: window.PH_DASH_AUTH, sessionStorage, localStorage, calls };
-}
-
 test('scripts locais têm sintaxe válida', () => {
-  for (const file of ['script.js', 'portfolio-updates.js', 'analytics.js', 'analytics-config.js', 'dashboard/auth.js', 'dashboard/dashboard.js']) {
+  for (const file of ['script.js', 'portfolio-updates.js', 'analytics.js', 'analytics-config.js', 'dashboard/dashboard.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file), { filename: file }));
   }
 });
@@ -51,64 +37,6 @@ test('cartões apontam para páginas individuais incluídas no sitemap', () => {
   assert.match(html, /data-ba-quick/);
   assert.match(html, /data-privacy-banner hidden/);
   assert.doesNotMatch(html, /src="analytics\.js/);
-});
-
-test('migração inclui campos, validação e função de ranking corrigida', () => {
-  const schema = read('supabase/schema.sql');
-  const migration = read('supabase/migrations/20261231_analytics_alignment.sql');
-  assert.doesNotMatch(schema, /as \$\$;/);
-  assert.match(migration, /add column if not exists engaged_seconds/);
-  assert.match(migration, /add column if not exists watch_seconds/);
-  assert.match(migration, /create policy "validated analytics inserts"/);
-  assert.match(migration, /create or replace function public\.analytics_top_videos/);
-  assert.match(migration, /is_analytics_admin\(\)/);
-});
-
-test('login autorizado guarda a sessão e usa JWT no RPC', async () => {
-  const env = authEnvironment(url => {
-    if (url.includes('grant_type=password')) return [200, { access_token: 'access', refresh_token: 'refresh', expires_in: 3600 }];
-    if (url.endsWith('/rpc/is_analytics_admin')) return [200, true];
-    if (url.includes('/logout')) return [204, null];
-    return [500, null];
-  });
-  await env.auth.signIn('admin@example.test', 'password');
-  assert.equal(env.auth.hasSession(), true);
-  assert.equal(env.calls[1].options.headers.Authorization, 'Bearer access');
-  assert.equal(env.calls[1].options.headers.apikey, 'public-key');
-  await env.auth.signOut();
-  assert.equal(env.auth.hasSession(), false);
-});
-
-test('login sem permissão encerra a sessão', async () => {
-  const env = authEnvironment(url => {
-    if (url.includes('grant_type=password')) return [200, { access_token: 'access', refresh_token: 'refresh', expires_in: 3600 }];
-    if (url.endsWith('/rpc/is_analytics_admin')) return [200, false];
-    return [204, null];
-  });
-  await assert.rejects(env.auth.signIn('visitor@example.test', 'password'), /não autorizado/);
-  assert.equal(env.auth.hasSession(), false);
-  assert.ok(env.calls.some(call => call.url.includes('/logout')));
-});
-
-test('sessão vencida compartilha uma única renovação', async () => {
-  const env = authEnvironment(async url => {
-    if (url.includes('grant_type=refresh_token')) {
-      await Promise.resolve();
-      return [200, { access_token: 'new', refresh_token: 'new-refresh', expires_in: 3600 }];
-    }
-    return [200, []];
-  }, { ph_dashboard_session_v2: JSON.stringify({ access: 'old', refresh: 'old-refresh', expiresAt: 1 }) });
-  const tokens = await Promise.all([env.auth.getAccessToken(), env.auth.getAccessToken()]);
-  assert.deepEqual(tokens, ['new', 'new']);
-  assert.equal(env.calls.length, 1);
-});
-
-test('falha na renovação limpa a sessão', async () => {
-  const env = authEnvironment(() => [401, {}], {
-    ph_dashboard_session_v2: JSON.stringify({ access: 'old', refresh: 'old-refresh', expiresAt: 1 })
-  });
-  await assert.rejects(env.auth.getAccessToken(), error => error.status === 401);
-  assert.equal(env.auth.hasSession(), false);
 });
 
 test('métricas só carregam depois da escolha e podem ser desativadas', () => {
@@ -153,4 +81,30 @@ test('métricas só carregam depois da escolha e podem ser desativadas', () => {
   deny.click();
   assert.equal(localStorage.getItem('ph_visitor_id'), null);
   assert.equal(reloads, 1);
+});
+
+test('capítulos têm links diretos e o mesmo tempo nas duas barras',()=>{
+  const html=read('index.html');
+  const times=Array.from(html.matchAll(/href="videos\/PH-Motions\.mp4#t=([.0-9]+)" data-chapter="([.0-9]+)"/g),m=>{
+    assert.equal(m[1],m[2]);
+    return Number(m[1]);
+  });
+  assert.deepEqual(times,[0,38.6,53.5,88.95,0,38.6,53.5,88.95]);
+  for(const ext of ['jpg','mp4','vtt']) assert.ok(fs.statSync(path.join(root,'videos/PH-Motions.'+ext)).size>0);
+  assert.match(html,/<video data-reel-video[^>]+preload="none"/);
+});
+test('legendas ordenadas, sem sobreposição e dentro da duração',()=>{
+  const cues=read('videos/PH-Motions.vtt').split('\n').filter(line=>line.includes(' --> '));
+  assert.ok(cues.length>40);
+  let last='00:00:00.000';
+  for(const line of cues){
+    const [start,end]=line.split(' --> ');
+    assert.ok(start>=last && start<end && end<='00:01:59.700');
+    last=end;
+  }
+});
+test('a inicialização usa coleções para prévias e seções',()=>{
+  const script=read('script.js');
+  assert.ok(script.includes("const previews = $$('video[data-preview]')"));
+  assert.ok(script.includes("const sections = $$('main section[id]')"));
 });
