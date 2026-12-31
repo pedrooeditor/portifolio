@@ -387,7 +387,7 @@ body.reel-open { overflow: hidden; }
 .retrato{position:relative;isolation:isolate;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:end;gap:24px;min-height:min(52vw,780px);margin-bottom:clamp(36px,4vw,60px)}
 .retrato-palavra{position:absolute;z-index:-2;inset:0 0 auto;margin:0;overflow:hidden;font:800 16px/.8 var(--marca);letter-spacing:-.012em;text-transform:uppercase;text-align:center;white-space:nowrap}
 .retrato-palavra span{display:block;font-size:38.8cqw;padding-top:.07em;background:linear-gradient(180deg,#d3190e 12%,#8d0f08 55%,transparent 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.retrato-foto{position:absolute;z-index:-1;right:41.3%;top:1.2cqw;width:36.5cqw;height:auto;max-width:none;-webkit-mask:linear-gradient(#000 58%,transparent 92%);mask:linear-gradient(#000 58%,transparent 92%)}
+.retrato-foto{position:absolute;z-index:-1;right:41.3%;top:1.2cqw;width:36.5cqw;height:auto;max-width:none;-webkit-mask:linear-gradient(#000 58%,transparent 92%),linear-gradient(90deg,#000 96%,transparent 99.5%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 58%,transparent 92%),linear-gradient(90deg,#000 96%,transparent 99.5%);mask-composite:intersect}
 .retrato-texto .h2{font-size:clamp(2.2rem,3.9vw,4.1rem)}
 .retrato .about-lead{max-width:21em;margin:16px 0 0;color:#d3c9c4;font-size:clamp(1.02rem,1.2vw,1.18rem);line-height:1.5}
 .retrato-video{padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
@@ -412,7 +412,7 @@ body.reel-open { overflow: hidden; }
   .mais-lista .obra{width:calc(50% - 7px)}
   .mais-lista .obra--h{width:100%}
   .retrato{grid-template-columns:1fr;min-height:0;padding-top:min(98vw,790px);gap:22px}
-  .retrato-foto{right:4cqw;top:7cqw;width:74cqw;-webkit-mask:linear-gradient(#000 50%,transparent 84%);mask:linear-gradient(#000 50%,transparent 84%)}
+  .retrato-foto{right:4cqw;top:7cqw;width:74cqw;-webkit-mask:linear-gradient(#000 50%,transparent 84%),linear-gradient(90deg,#000 91%,transparent 99.5%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 50%,transparent 84%),linear-gradient(90deg,#000 91%,transparent 99.5%);mask-composite:intersect}
   .retrato-video{width:100%}
   .about-base{grid-template-columns:1fr}
 }
