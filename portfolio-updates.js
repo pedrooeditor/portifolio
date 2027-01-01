@@ -11,13 +11,13 @@
   select('before');
 })();
 
-/* Vídeo de apresentação: toca grande, na própria página */
+/* Vídeo de apresentação: toca grande, na própria página, e recomeça sozinho quando acaba */
 (() => {
   'use strict';
   const reel = document.querySelector('[data-reel]');
   if(!reel) return;
   const one = name => reel.querySelector(`[data-reel-${name}]`);
-  const tela = one('tela'), video = one('video'), previa = one('previa'), abrir = one('abrir'), fim = one('fim'), status = one('status');
+  const tela = one('tela'), video = one('video'), previa = one('previa'), abrir = one('abrir'), status = one('status');
   const cc = reel.querySelector('[data-cc]');
   const caption = video.querySelector('track');
   const links = Array.from(document.querySelectorAll('[data-chapter]'));
@@ -33,7 +33,7 @@
     links.forEach(link => {
       if(!link.closest('.film-rail')) return;
       const k = starts.indexOf(Number(link.dataset.chapter));
-      const end = starts[k+1] ?? (video.duration || 119.7);
+      const end = starts[k+1] ?? (video.duration || 132.6);
       link.style.setProperty('--played',Math.min(1,Math.max(0,(t-starts[k])/(end-starts[k])))*100+'%');
       if(k === index) link.setAttribute('aria-current','time'); else link.removeAttribute('aria-current');
     });
@@ -46,7 +46,6 @@
   };
   const play = from => {
     pending = from;
-    fim.hidden = true;
     say('');
     if(!started) {
       started = true;
@@ -72,14 +71,9 @@
     if(box.top < 0 || box.bottom > innerHeight) window.dispatchEvent(new CustomEvent('ph:reel',{detail:tela}));
     video.focus({preventScroll:true});
   }));
-  one('rever').addEventListener('click',() => { play(0); video.focus({preventScroll:true}); });
   video.addEventListener('loadedmetadata',seek);
   video.addEventListener('timeupdate',update);
-  video.addEventListener('playing',() => { fim.hidden = true; say(''); });
-  video.addEventListener('ended',() => {
-    if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    fim.hidden = false;
-  });
+  video.addEventListener('playing',() => say(''));
   video.addEventListener('error',() => { if(started) say('Não foi possível carregar o vídeo. Escolha um trecho para tentar novamente.'); });
 
   cc.addEventListener('click',() => {
@@ -96,13 +90,13 @@
   const lenta = !!(rede?.saveData || /2g|3g/.test(rede?.effectiveType || ''));
   const economia = lenta || matchMedia('(prefers-reduced-motion: reduce)').matches;
   // No celular, no modo leve e em rede lenta entra a versão mais leve do vídeo.
-  if(innerWidth <= 900 || lenta || root.classList.contains('leve')) video.src = 'videos/PH-Motions-720.mp4';
+  if(innerWidth <= 900 || lenta || root.classList.contains('leve')) video.src = 'videos/PH-Motions-v7-720.mp4';
   new IntersectionObserver(([entry]) => {
     if(!entry.isIntersecting) {
       previa.pause();
       if(document.fullscreenElement !== video && document.pictureInPictureElement !== video) video.pause();
     } else if(!started && !economia && !root.classList.contains('leve')) {
-      if(!previa.getAttribute('src')) previa.src = 'videos/PH-Motions-preview.mp4';
+      if(!previa.getAttribute('src')) previa.src = 'videos/PH-Motions-v7-preview.mp4';
       previa.play().catch(() => {});
     }
   },{threshold:.12}).observe(tela);
@@ -213,7 +207,7 @@
     if (loaded || choice() !== 'granted') return;
     loaded = true;
     const script = document.createElement('script');
-    script.src = 'analytics.js?v=20261231b';
+    script.src = 'analytics.js?v=20270110a';
     script.async = true;
     document.head.appendChild(script);
   }

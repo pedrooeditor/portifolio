@@ -484,14 +484,11 @@
 .reel-abrir small{padding-left:12px;border-left:1px solid rgb(255 255 255 / .35);font-size:.82em}
 .reel-abrir:hover span{background:#cf1c10;scale:1.03}
 .reel-abrir:focus-visible{outline:3px solid #fff;outline-offset:-6px}
-.reel-fim{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vw,26px);padding:12px;background:rgb(5 4 4 / .88);text-align:center}
-.reel-fim[hidden],.reel-aviso[hidden]{display:none}
-.reel-fim strong{font:900 clamp(1.25rem,3.6vw,3rem)/1.04 var(--serif);letter-spacing:-.025em;text-wrap:balance}
-.reel-fim div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.reel-fim button{min-height:44px;padding:0 14px;border:0;background:none;color:#cfc4be;font:600 1.1rem/1 var(--marca);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.reel-aviso[hidden]{display:none}
 .reel-aviso{margin-block:14px 0;color:var(--ink)}
 .reel-base{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(16px,2vw,32px);margin-top:20px}
 .reel-base .film-rail{padding:0}
+.reel-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .reel-base .film-cc{min-height:44px;border-radius:4px;font:600 1.05rem/1 var(--marca)}
 @media (max-width:900px){
   .reel{padding-block:40px 44px}
@@ -501,7 +498,6 @@
 @media (max-width:560px){
   .reel-base{grid-template-columns:1fr}
   .reel-base .film-cc{justify-self:start}
-  .reel-fim .btn{min-height:44px;padding-inline:14px;font-size:.92rem}
 }
 /* Folga para til, acentos e cedilha: a linha recorta o texto e o degradê só pinta dentro da caixa */
 .h2 .ln{padding-block:.2em .24em;margin-block:-.2em -.24em}
