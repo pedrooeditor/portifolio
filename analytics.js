@@ -188,6 +188,11 @@
         state.pendingWatch = 0;
       }
       const pct = (video.currentTime / video.duration) * 100;
+      // Vídeo em loop nunca dispara "ended": conta como visto até o fim uma única vez.
+      if (video.loop && !video.muted && pct >= 98 && !state.milestones.has(100)) {
+        state.milestones.add(100);
+        track('video_complete', { video_name: name, video_progress: 100 });
+      }
       [25, 50, 75].forEach(mark => {
         if (pct >= mark && !state.milestones.has(mark)) {
           state.milestones.add(mark);

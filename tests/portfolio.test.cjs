@@ -85,21 +85,21 @@ test('métricas só carregam depois da escolha e podem ser desativadas', () => {
 
 test('capítulos têm links diretos e o mesmo tempo nas duas barras',()=>{
   const html=read('index.html');
-  const times=Array.from(html.matchAll(/href="videos\/PH-Motions\.mp4#t=([.0-9]+)" data-chapter="([.0-9]+)"/g),m=>{
+  const times=Array.from(html.matchAll(/href="videos\/PH-Motions-v7\.mp4#t=([.0-9]+)" data-chapter="([.0-9]+)"/g),m=>{
     assert.equal(m[1],m[2]);
     return Number(m[1]);
   });
-  assert.deepEqual(times,[0,38.6,53.5,88.95,0,38.6,53.5,88.95]);
-  for(const arq of ['.jpg','.mp4','-720.mp4','-preview.mp4','.vtt']) assert.ok(fs.statSync(path.join(root,'videos/PH-Motions'+arq)).size>0);
-  assert.match(html,/<video data-reel-video[^>]+preload="none"/);
+  assert.deepEqual(times,[0,41.3,55.2,97,0,41.3,55.2,97]);
+  for(const arq of ['.jpg','.mp4','-720.mp4','-preview.mp4','.vtt']) assert.ok(fs.statSync(path.join(root,'videos/PH-Motions-v7'+arq)).size>0);
+  assert.match(html,/<video data-reel-video[^>]+ loop [^>]+preload="none"/);
 });
 test('legendas ordenadas, sem sobreposição e dentro da duração',()=>{
-  const cues=read('videos/PH-Motions.vtt').split('\n').filter(line=>line.includes(' --> '));
+  const cues=read('videos/PH-Motions-v7.vtt').split('\n').filter(line=>line.includes(' --> '));
   assert.ok(cues.length>40);
   let last='00:00:00.000';
   for(const line of cues){
     const [start,end]=line.split(' --> ');
-    assert.ok(start>=last && start<end && end<='00:01:59.700');
+    assert.ok(start>=last && start<end && end<='00:02:12.600');
     last=end;
   }
 });

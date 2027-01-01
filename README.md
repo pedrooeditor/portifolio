@@ -4,7 +4,7 @@ O [portfólio](https://phmotions.com.br/) é estático e usa HTML, CSS e JavaScr
 
 ## Vídeo de apresentação
 
-Fica logo abaixo da capa. O arquivo em Full HD é `videos/PH-Motions.mp4`; no celular, no modo leve e em rede lenta entra `videos/PH-Motions-720.mp4`. A prévia muda é `videos/PH-Motions-preview.mp4`, a imagem é `videos/PH-Motions-capa-*.webp` e as legendas estão em `videos/PH-Motions.vtt`. Ao trocar o vídeo, refaça esses arquivos e revise os tempos nas duas barras de `index.html`.
+Fica logo abaixo da capa. O arquivo em Full HD é `videos/PH-Motions-v7.mp4`; no celular, no modo leve e em rede lenta entra `videos/PH-Motions-v7-720.mp4`. A prévia muda é `videos/PH-Motions-v7-preview.mp4`, a imagem é `videos/PH-Motions-v7-capa-*.webp` e as legendas estão em `videos/PH-Motions-v7.vtt`. O vídeo roda em loop. Ao trocar o vídeo, refaça esses arquivos e revise os tempos nas duas barras de `index.html`.
 
 ## Trabalhos
 
